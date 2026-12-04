@@ -4,11 +4,13 @@ import {
   Award,
   Calendar,
   CalendarClock,
+  ClipboardList,
   Database,
   FileText,
   FolderOpen,
   Image as ImageIcon,
   Mail,
+  Phone,
   Plus,
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
@@ -24,6 +26,7 @@ export type AdminTab =
   | 'gallery'
   | 'categories'
   | 'schoolInfo'
+  | 'admissions'
   | 'messages'
   | 'admins';
 
@@ -44,6 +47,8 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
     gallery,
     categories,
     contactMessages,
+    admissionApplications,
+    schoolInfo,
     schoolInfoExistsInDb,
     seedDefaultDataToFirestore,
   } = useSchool();
@@ -55,6 +60,9 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
   const publishedNotices = notices.filter((n) => n.isPublished).length;
   const documentsCount = notices.filter(
     (n) => n.attachmentType !== 'none' && !!n.attachmentUrl
+  ).length;
+  const pendingAdmissions = admissionApplications.filter(
+    (a) => a.status === 'pending'
   ).length;
   const unreadMessages = contactMessages.filter(
     (m) => m.status === 'unread'
@@ -118,6 +126,13 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
       tab: 'categories' as AdminTab,
     },
     {
+      label: t.admin.admissionsTab,
+      value: admissionApplications.length,
+      sub: `${pendingAdmissions} Pending`,
+      icon: ClipboardList,
+      tab: 'admissions' as AdminTab,
+    },
+    {
       label: t.admin.messagesTab,
       value: contactMessages.length,
       sub: `${unreadMessages} Unread`,
@@ -149,7 +164,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
     <div className="space-y-8">
       {/* Database Bootstrap Banner if not yet seeded */}
       {!schoolInfoExistsInDb && (
-        <div className="bg-[#4A0404] text-white p-6 border border-[#6B0F1A] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-[#1E40AF] text-white p-6 border border-[#1D4ED8] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-bold">
               {lang === 'bn'
@@ -166,7 +181,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
             type="button"
             disabled={seeding}
             onClick={handleSeed}
-            className="px-5 py-2.5 bg-white text-[#111111] hover:bg-[#F2ECEB] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-5 py-2.5 bg-white text-[#0F294D] hover:bg-[#F2ECEB] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
           >
             {seeding ? t.admin.seeding : t.admin.seedBtn}
           </button>
@@ -174,7 +189,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
       )}
 
       {seedFeedback && (
-        <div className="p-4 bg-white border border-[#6B0F1A] text-sm text-[#111111]">
+        <div className="p-4 bg-white border border-[#1D4ED8] text-sm text-[#0F294D]">
           {seedFeedback}
         </div>
       )}
@@ -188,13 +203,13 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
               key={stat.label}
               type="button"
               onClick={() => onSelectTab(stat.tab)}
-              className="bg-white border border-[#E5DCDC] p-5 text-left hover:border-[#6B0F1A] transition-colors cursor-pointer space-y-3"
+              className="bg-white border border-[#DBEAFE] p-5 text-left hover:border-[#1D4ED8] transition-colors cursor-pointer space-y-3"
             >
               <div className="flex items-center justify-between text-neutral-500">
                 <span className="text-xs font-medium">{stat.label}</span>
-                <Icon className="w-4 h-4 text-[#6B0F1A]" />
+                <Icon className="w-4 h-4 text-[#1D4ED8]" />
               </div>
-              <div className="text-3xl font-bold font-mono tabular-nums text-[#111111]">
+              <div className="text-3xl font-bold font-mono tabular-nums text-[#0F294D]">
                 {stat.value}
               </div>
               <div className="text-xs text-neutral-500 font-mono tabular-nums">
@@ -206,9 +221,9 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8E8] pb-4">
-          <h3 className="text-base font-bold text-[#111111]">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFF6FF] pb-4">
+          <h3 className="text-base font-bold text-[#0F294D]">
             {lang === 'bn' ? 'দ্রুত কার্যক্রম' : 'Quick Management Actions'}
           </h3>
           {schoolInfoExistsInDb && (
@@ -216,7 +231,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
               type="button"
               disabled={seeding}
               onClick={handleSeed}
-              className="text-xs font-semibold text-[#6B0F1A] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
             >
               {seeding ? t.admin.seeding : t.admin.seedBtn}
             </button>
@@ -227,50 +242,67 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('notices')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.noticesTab}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('examRoutines')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.examRoutinesTab}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('examResults')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.examResultsTab}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('activities')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.activitiesTab}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('events')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.eventsTab}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('gallery')}
-            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 bg-[#F8FBFF] border border-[#DBEAFE] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <Plus className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.galleryTab}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('schoolInfo')}
+            className="px-4 py-3 bg-[#EFF6FF] border border-[#93C5FD] hover:border-[#1D4ED8] text-left text-sm font-semibold text-[#0F294D] flex items-center gap-2 cursor-pointer sm:col-span-2 lg:col-span-3"
+          >
+            <Phone className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+            <span>
+              {lang === 'bn'
+                ? 'মোবাইল নাম্বার, ইমেইল ও বিদ্যালয়ের তথ্য পরিবর্তন করুন'
+                : 'Edit Website Mobile Number, Email & School Info'}
+            </span>
+            <span className="ml-auto hidden sm:inline-flex items-center gap-3 text-xs font-mono text-[#1E3A8A]">
+              <span>{schoolInfo.phone}</span>
+              <span>·</span>
+              <span>{schoolInfo.email}</span>
+            </span>
           </button>
         </div>
       </div>

@@ -227,7 +227,7 @@ export const AdminEventsManager: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#111111]">
+          <h2 className="text-xl font-bold text-[#0F294D]">
             {t.admin.eventsTab}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
@@ -239,7 +239,7 @@ export const AdminEventsManager: React.FC = () => {
         <button
           type="button"
           onClick={openCreate}
-          className="px-4 py-2.5 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.admin.createNew}</span>
@@ -252,10 +252,10 @@ export const AdminEventsManager: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-white border border-[#E5DCDC] overflow-x-auto">
+      <div className="bg-white border border-[#DBEAFE] overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#E5DCDC] bg-[#FAF8F7] text-xs font-mono text-neutral-600">
+            <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
               <th className="py-3 px-4">Event</th>
               <th className="py-3 px-4">Date</th>
               <th className="py-3 px-4">Venue</th>
@@ -263,7 +263,7 @@ export const AdminEventsManager: React.FC = () => {
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EFE8E8]">
+          <tbody className="divide-y divide-[#EFF6FF]">
             {events.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-neutral-500">
@@ -272,11 +272,11 @@ export const AdminEventsManager: React.FC = () => {
               </tr>
             ) : (
               events.map((evt) => (
-                <tr key={evt.id} className="hover:bg-[#FAF8F7]">
+                <tr key={evt.id} className="hover:bg-[#F8FBFF]">
                   <td className="py-3.5 px-4 max-w-sm">
-                    <div className="font-semibold text-[#111111] flex items-center gap-1.5">
+                    <div className="font-semibold text-[#0F294D] flex items-center gap-1.5">
                       {evt.isFeatured && (
-                        <Star className="w-3.5 h-3.5 text-[#6B0F1A] shrink-0" />
+                        <Star className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
                       )}
                       <span className="line-clamp-1">
                         {pickText(lang, evt.titleEn, evt.titleBn)}
@@ -306,7 +306,7 @@ export const AdminEventsManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => togglePublish(evt)}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         {evt.isPublished ? (
                           <EyeOff className="w-3.5 h-3.5" />
@@ -317,7 +317,7 @@ export const AdminEventsManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEdit(evt)}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -327,7 +327,7 @@ export const AdminEventsManager: React.FC = () => {
                           setDeleteError(null);
                           setDeleteTarget(evt);
                         }}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -346,10 +346,10 @@ export const AdminEventsManager: React.FC = () => {
           onClick={() => !saving && setFormOpen(false)}
         >
           <div
-            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#E5DCDC]"
+            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 bg-[#111111] text-white px-6 py-4 flex items-center justify-between">
+            <div className="sticky top-0 bg-[#0F294D] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-bold text-base">
                 {editing ? 'Edit Event' : 'Create Event'}
               </h3>
@@ -380,7 +380,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleEn}
                     onChange={(e) => setTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -392,7 +392,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleBn}
                     onChange={(e) => setTitleBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -407,7 +407,7 @@ export const AdminEventsManager: React.FC = () => {
                     required
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
                   />
                 </div>
                 <div>
@@ -418,7 +418,7 @@ export const AdminEventsManager: React.FC = () => {
                     type="text"
                     value={eventTime}
                     onChange={(e) => setEventTime(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -431,7 +431,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.categoryMax}
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -446,7 +446,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={200}
                     value={venueEn}
                     onChange={(e) => setVenueEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -458,7 +458,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={200}
                     value={venueBn}
                     onChange={(e) => setVenueBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -474,7 +474,7 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.descriptionMax}
                     value={descriptionEn}
                     onChange={(e) => setDescriptionEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -486,17 +486,17 @@ export const AdminEventsManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.descriptionMax}
                     value={descriptionBn}
                     onChange={(e) => setDescriptionBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
 
-              <div className="bg-[#FAF8F7] border border-[#E5DCDC] p-4 space-y-3">
+              <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold">
                     Event Banner Image & Optional Video Link
                   </label>
-                  <label className="px-3 py-1.5 bg-[#111111] hover:bg-[#6B0F1A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-3 py-1.5 bg-[#0F294D] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload Image</span>
                     <input
@@ -510,7 +510,7 @@ export const AdminEventsManager: React.FC = () => {
                 {uploadPct !== null && (
                   <div className="w-full bg-neutral-200 h-2">
                     <div
-                      className="bg-[#6B0F1A] h-2"
+                      className="bg-[#1D4ED8] h-2"
                       style={{ width: `${uploadPct}%` }}
                     />
                   </div>
@@ -520,14 +520,14 @@ export const AdminEventsManager: React.FC = () => {
                   placeholder="Cover Image URL"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                 />
                 <input
                   type="url"
                   placeholder="Optional Video Link (YouTube / Vimeo URL)"
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                 />
               </div>
 
@@ -537,7 +537,7 @@ export const AdminEventsManager: React.FC = () => {
                     type="checkbox"
                     checked={isFeatured}
                     onChange={(e) => setIsFeatured(e.target.checked)}
-                    className="accent-[#6B0F1A]"
+                    className="accent-[#1D4ED8]"
                   />
                   <span>Featured Event</span>
                 </label>
@@ -546,24 +546,24 @@ export const AdminEventsManager: React.FC = () => {
                     type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
-                    className="accent-[#6B0F1A]"
+                    className="accent-[#1D4ED8]"
                   />
                   <span>Publish on Public Website</span>
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-[#E5DCDC] flex justify-end gap-3">
+              <div className="pt-4 border-t border-[#DBEAFE] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] cursor-pointer"
                 >
                   {t.admin.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadPct !== null}
-                  className="px-5 py-2 text-xs font-semibold bg-[#6B0F1A] hover:bg-[#4A0404] disabled:opacity-60 text-white cursor-pointer"
+                  className="px-5 py-2 text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white cursor-pointer"
                 >
                   {saving ? 'Saving...' : t.admin.save}
                 </button>

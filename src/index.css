@@ -5,19 +5,19 @@
   --font-display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy: #0F172A;
-  --color-navy-deep: #090E1A;
-  --color-slate-surface: #334155;
-  --color-crisp: #F8FAFC;
-  --color-gold: #F59E0B;
-  --color-gold-hover: #FBBF24;
+  --color-royal-blue: #1D4ED8;
+  --color-navy-ink: #0F294D;
+  --color-ice-surface: #EFF6FF;
+  --color-pure-white: #FFFFFF;
+  --color-blue-accent: #2563EB;
+  --color-blue-hover: #1E40AF;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0F172A;
-    color: #F8FAFC;
+    background-color: #FFFFFF;
+    color: #0F294D;
     scroll-behavior: smooth;
   }
 
@@ -54,13 +54,45 @@
 }
 
 .timeline-scroll::-webkit-scrollbar-track {
-  background: rgba(51, 65, 85, 0.25);
+  background: rgba(219, 234, 254, 0.75);
   border-radius: 999px;
 }
 
 .timeline-scroll::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.45);
+  background: rgba(29, 78, 216, 0.45);
   border-radius: 999px;
+}
+
+@keyframes fallFromTop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(var(--rot-start, -18deg));
+  }
+  10% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 0.94;
+    transform: translate3d(var(--sway-mid, 22px), 48vh, 0) rotate(var(--rot-mid, 14deg));
+  }
+  88% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway-end, -14px), 108vh, 0) rotate(var(--rot-end, 36deg));
+  }
+}
+
+.animate-fall-stationery {
+  animation-name: fallFromTop;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.font-arabic {
+  font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", "Traditional Arabic", serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

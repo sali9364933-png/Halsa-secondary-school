@@ -20,11 +20,11 @@ export const EventsPage: React.FC = () => {
 
   return (
     <div className="max-w-[1280px] mx-auto px-6 py-12 lg:py-16 space-y-10">
-      <div className="border-b border-[#E5DCDC] pb-8">
-        <p className="text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+      <div className="border-b border-[#DBEAFE] pb-8">
+        <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
           {t.home.upcomingEventsKicker}
         </p>
-        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#111111] mt-1">
+        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#0F294D] mt-1">
           {t.events.title}
         </h1>
         <p className="text-base text-neutral-600 mt-3 max-w-2xl">
@@ -33,7 +33,7 @@ export const EventsPage: React.FC = () => {
       </div>
 
       {publishedEvents.length === 0 ? (
-        <div className="bg-white border border-[#E5DCDC] p-12 text-center text-neutral-500">
+        <div className="bg-white border border-[#DBEAFE] p-12 text-center text-neutral-500">
           {t.events.empty}
         </div>
       ) : (
@@ -41,7 +41,7 @@ export const EventsPage: React.FC = () => {
           {publishedEvents.map((evt) => (
             <article
               key={evt.id}
-              className="bg-white border border-[#E5DCDC] overflow-hidden flex flex-col"
+              className="bg-white border border-[#DBEAFE] overflow-hidden flex flex-col"
             >
               <div className="aspect-[16/10] bg-[#F2ECEB]">
                 <ResilientImage
@@ -56,7 +56,7 @@ export const EventsPage: React.FC = () => {
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 tabular-nums">
                     {evt.isFeatured && (
-                      <span className="text-[#6B0F1A] font-semibold">
+                      <span className="text-[#1D4ED8] font-semibold">
                         {t.events.featured}
                       </span>
                     )}
@@ -69,7 +69,7 @@ export const EventsPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <h2 className="text-xl font-bold text-[#111111]">
+                  <h2 className="text-xl font-bold text-[#0F294D]">
                     {pickText(lang, evt.titleEn, evt.titleBn)}
                   </h2>
 
@@ -78,10 +78,10 @@ export const EventsPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#EFE8E8] space-y-2 text-xs text-neutral-600">
+                <div className="pt-4 border-t border-[#EFF6FF] space-y-2 text-xs text-neutral-600">
                   {(evt.venueEn || evt.venueBn) && (
                     <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#6B0F1A] shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
                       <span>
                         {t.events.venue}:{' '}
                         {pickText(lang, evt.venueEn, evt.venueBn)}
@@ -97,7 +97,7 @@ export const EventsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveVideoEvent(evt)}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B0F1A] hover:text-[#4A0404] cursor-pointer"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer"
                     >
                       <PlayCircle className="w-4 h-4" />
                       <span>{t.events.watchVideo}</span>
@@ -117,7 +117,7 @@ export const EventsPage: React.FC = () => {
           onClick={() => setActiveVideoEvent(null)}
         >
           <div
-            className="bg-[#111111] text-white max-w-3xl w-full border border-white/15 p-5 space-y-4"
+            className="bg-[#0F294D] text-white max-w-3xl w-full border border-white/15 p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4">
@@ -148,7 +148,7 @@ export const EventsPage: React.FC = () => {
                   href={activeVideoEvent.videoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#6B0F1A] text-white text-sm font-semibold"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1D4ED8] text-white text-sm font-semibold"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>{t.events.watchVideo}</span>

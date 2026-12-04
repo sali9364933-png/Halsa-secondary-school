@@ -23,7 +23,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
   };
 
   return (
-    <footer className="bg-[#111111] text-white border-t-4 border-[#6B0F1A]">
+    <footer className="bg-[#0F294D] text-white border-t-4 border-[#1D4ED8]">
       <div className="max-w-[1280px] mx-auto px-6 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15">
           {/* Column 1: Crest & Identity */}
@@ -49,7 +49,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
             <button
               type="button"
               onClick={toggleLang}
-              className="px-4 py-2 text-xs font-semibold border border-white/30 text-white hover:bg-[#6B0F1A] hover:border-[#6B0F1A] transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold border border-white/30 text-white hover:bg-[#1D4ED8] hover:border-[#1D4ED8] transition-colors cursor-pointer"
             >
               {lang === 'en' ? 'বাংলা সংস্করণ দেখুন' : 'Switch to English'}
             </button>
@@ -57,7 +57,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
 
           {/* Column 2: Directory */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#E4A5AE] mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-widest text-[#93C5FD] mb-4">
               {t.footer.quickLinks}
             </h4>
             <ul className="space-y-2.5 text-sm text-white/80">
@@ -111,7 +111,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
 
           {/* Column 3: School Programs */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#E4A5AE] mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-widest text-[#93C5FD] mb-4">
               {t.footer.programs}
             </h4>
             <ul className="space-y-2.5 text-sm text-white/80">
@@ -174,21 +174,37 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({
 
           {/* Column 4: Office & Admin */}
           <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#E4A5AE] mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-widest text-[#93C5FD] mb-4">
               {t.footer.officeInfo}
             </h4>
             <p className="text-sm text-white/80 leading-relaxed">
               {pickText(lang, schoolInfo.addressEn, schoolInfo.addressBn)}
             </p>
-            <p className="text-sm font-mono text-white/85 tabular-nums">
-              {schoolInfo.phone}
-            </p>
-            <p className="text-sm text-white/80 break-all">{schoolInfo.email}</p>
+            {schoolInfo.phone && (
+              <p className="text-sm font-mono text-white/85 tabular-nums">
+                <a
+                  href={`tel:${schoolInfo.phone.replace(/[^+\d]/g, '')}`}
+                  className="hover:text-white hover:underline"
+                >
+                  {schoolInfo.phone}
+                </a>
+              </p>
+            )}
+            {schoolInfo.email && (
+              <p className="text-sm text-white/80 break-all">
+                <a
+                  href={`mailto:${schoolInfo.email.trim()}`}
+                  className="hover:text-white hover:underline"
+                >
+                  {schoolInfo.email}
+                </a>
+              </p>
+            )}
             <div className="pt-2">
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#6B0F1A] hover:bg-[#8B1E2B] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1D4ED8] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>{t.footer.adminLink}</span>

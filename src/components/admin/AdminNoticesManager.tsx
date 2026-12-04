@@ -283,7 +283,7 @@ export const AdminNoticesManager: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#111111]">
+          <h2 className="text-xl font-bold text-[#0F294D]">
             {t.admin.noticesTab}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
@@ -295,7 +295,7 @@ export const AdminNoticesManager: React.FC = () => {
         <button
           type="button"
           onClick={openCreate}
-          className="px-4 py-2.5 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.admin.createNew}</span>
@@ -309,10 +309,10 @@ export const AdminNoticesManager: React.FC = () => {
       )}
 
       {/* Notices Table */}
-      <div className="bg-white border border-[#E5DCDC] overflow-x-auto">
+      <div className="bg-white border border-[#DBEAFE] overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#E5DCDC] bg-[#FAF8F7] text-xs font-mono text-neutral-600">
+            <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
               <th className="py-3 px-4">Title</th>
               <th className="py-3 px-4">Category</th>
               <th className="py-3 px-4">Date</th>
@@ -320,7 +320,7 @@ export const AdminNoticesManager: React.FC = () => {
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EFE8E8]">
+          <tbody className="divide-y divide-[#EFF6FF]">
             {notices.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-neutral-500">
@@ -329,13 +329,13 @@ export const AdminNoticesManager: React.FC = () => {
               </tr>
             ) : (
               notices.map((n) => (
-                <tr key={n.id} className="hover:bg-[#FAF8F7]">
+                <tr key={n.id} className="hover:bg-[#F8FBFF]">
                   <td className="py-3.5 px-4 max-w-md">
-                    <div className="font-semibold text-[#111111] line-clamp-1">
+                    <div className="font-semibold text-[#0F294D] line-clamp-1">
                       {pickText(lang, n.titleEn, n.titleBn)}
                     </div>
                     {n.attachmentType !== 'none' && n.attachmentUrl && (
-                      <div className="text-xs text-[#6B0F1A] font-mono inline-flex items-center gap-1 mt-0.5">
+                      <div className="text-xs text-[#1D4ED8] font-mono inline-flex items-center gap-1 mt-0.5">
                         <FileText className="w-3 h-3" />
                         <span>{n.attachmentName || n.attachmentType}</span>
                       </div>
@@ -358,7 +358,7 @@ export const AdminNoticesManager: React.FC = () => {
                       {n.isPublished ? t.admin.published : t.admin.draft}
                     </span>
                     {n.isPinned && (
-                      <span className="ml-2 text-[#6B0F1A] font-semibold">
+                      <span className="ml-2 text-[#1D4ED8] font-semibold">
                         · {t.notices.pinned}
                       </span>
                     )}
@@ -369,9 +369,9 @@ export const AdminNoticesManager: React.FC = () => {
                         type="button"
                         onClick={() => togglePin(n)}
                         title="Toggle Pin"
-                        className={`p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] cursor-pointer ${
+                        className={`p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] cursor-pointer ${
                           n.isPinned
-                            ? 'bg-[#6B0F1A] text-white'
+                            ? 'bg-[#1D4ED8] text-white'
                             : 'text-neutral-600'
                         }`}
                       >
@@ -381,7 +381,7 @@ export const AdminNoticesManager: React.FC = () => {
                         type="button"
                         onClick={() => togglePublish(n)}
                         title={n.isPublished ? t.admin.unpublish : t.admin.publish}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         {n.isPublished ? (
                           <EyeOff className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export const AdminNoticesManager: React.FC = () => {
                         type="button"
                         onClick={() => openEdit(n)}
                         title={t.admin.edit}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -404,7 +404,7 @@ export const AdminNoticesManager: React.FC = () => {
                           setDeleteTarget(n);
                         }}
                         title={t.admin.delete}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -424,10 +424,10 @@ export const AdminNoticesManager: React.FC = () => {
           onClick={() => !saving && setFormOpen(false)}
         >
           <div
-            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#E5DCDC]"
+            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 bg-[#111111] text-white px-6 py-4 flex items-center justify-between">
+            <div className="sticky top-0 bg-[#0F294D] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-bold text-base">
                 {editing ? 'Edit Notice' : 'Create Official Notice'}
               </h3>
@@ -458,7 +458,7 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleEn}
                     onChange={(e) => setTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -470,7 +470,7 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleBn}
                     onChange={(e) => setTitleBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -483,7 +483,7 @@ export const AdminNoticesManager: React.FC = () => {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
                     {noticeCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
@@ -501,7 +501,7 @@ export const AdminNoticesManager: React.FC = () => {
                     required
                     value={publishedDate}
                     onChange={(e) => setPublishedDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
                   />
                 </div>
               </div>
@@ -516,7 +516,7 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.summaryMax}
                     value={summaryEn}
                     onChange={(e) => setSummaryEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -528,7 +528,7 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.summaryMax}
                     value={summaryBn}
                     onChange={(e) => setSummaryBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -543,7 +543,7 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.contentMax}
                     value={contentEn}
                     onChange={(e) => setContentEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -555,18 +555,18 @@ export const AdminNoticesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.contentMax}
                     value={contentBn}
                     onChange={(e) => setContentBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
 
               {/* PDF or Image Attachment Upload */}
-              <div className="bg-[#FAF8F7] border border-[#E5DCDC] p-4 space-y-3">
+              <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#111111]">
+                  <label className="text-xs font-semibold text-[#0F294D]">
                     PDF or Image Attachment (Firebase Storage)
                   </label>
-                  <label className="px-3 py-1.5 bg-[#111111] hover:bg-[#6B0F1A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-3 py-1.5 bg-[#0F294D] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload PDF / Image</span>
                     <input
@@ -581,7 +581,7 @@ export const AdminNoticesManager: React.FC = () => {
                 {uploadPct !== null && (
                   <div className="w-full bg-neutral-200 h-2">
                     <div
-                      className="bg-[#6B0F1A] h-2 transition-all"
+                      className="bg-[#1D4ED8] h-2 transition-all"
                       style={{ width: `${uploadPct}%` }}
                     />
                   </div>
@@ -593,14 +593,14 @@ export const AdminNoticesManager: React.FC = () => {
                     placeholder="Or paste attachment URL..."
                     value={attachmentUrl}
                     onChange={(e) => setAttachmentUrl(e.target.value)}
-                    className="sm:col-span-2 px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                    className="sm:col-span-2 px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                   />
                   <select
                     value={attachmentType}
                     onChange={(e) =>
                       setAttachmentType(e.target.value as AttachmentType)
                     }
-                    className="px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                    className="px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                   >
                     <option value="none">No Attachment</option>
                     <option value="pdf">PDF Document</option>
@@ -615,7 +615,7 @@ export const AdminNoticesManager: React.FC = () => {
                     type="checkbox"
                     checked={isPinned}
                     onChange={(e) => setIsPinned(e.target.checked)}
-                    className="accent-[#6B0F1A]"
+                    className="accent-[#1D4ED8]"
                   />
                   <span>Pin as Important Notice</span>
                 </label>
@@ -624,24 +624,24 @@ export const AdminNoticesManager: React.FC = () => {
                     type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
-                    className="accent-[#6B0F1A]"
+                    className="accent-[#1D4ED8]"
                   />
                   <span>Publish Immediately</span>
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-[#E5DCDC] flex justify-end gap-3">
+              <div className="pt-4 border-t border-[#DBEAFE] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] cursor-pointer"
                 >
                   {t.admin.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadPct !== null}
-                  className="px-5 py-2 text-xs font-semibold bg-[#6B0F1A] hover:bg-[#4A0404] disabled:opacity-60 text-white cursor-pointer"
+                  className="px-5 py-2 text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white cursor-pointer"
                 >
                   {saving ? 'Saving...' : t.admin.save}
                 </button>

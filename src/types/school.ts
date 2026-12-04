@@ -171,6 +171,40 @@ export interface ContactMessageRecord {
   createdAt?: Timestamp;
 }
 
+export type AdmissionStatus = 'pending' | 'reviewed' | 'approved' | 'rejected';
+
+export interface AdmissionApplicationRecord {
+  id: string;
+  applicationNo: string;
+  academicYear: string;
+  gradeLevel: string;
+  studentNameEn: string;
+  studentNameBn?: string;
+  dateOfBirth: string;
+  gender: 'Male' | 'Female' | 'Other';
+  religion: string;
+  bloodGroup?: string;
+  birthRegNo?: string;
+  nationality?: string;
+  fatherName: string;
+  fatherOccupation?: string;
+  motherName: string;
+  motherOccupation?: string;
+  guardianPhone: string;
+  parentEmail?: string;
+  localGuardian?: string;
+  presentAddress: string;
+  permanentAddress: string;
+  previousSchool?: string;
+  previousClass?: string;
+  previousResult?: string;
+  tcNumber?: string;
+  quota?: string;
+  notes?: string;
+  status: AdmissionStatus;
+  createdAt?: Timestamp;
+}
+
 export interface ExamScheduleRow {
   examDate: string;
   day: string;
@@ -254,6 +288,18 @@ export const FIELD_LIMITS = {
   phoneMax: 40,
   subjectMax: 200,
   messageMax: 4000,
+  addressMax: 300,
+  occupationMax: 80,
+  birthRegMax: 32,
+  bloodGroupMax: 20,
+  nationalityMax: 60,
+  localGuardianMax: 140,
+  previousSchoolMax: 160,
+  previousClassMax: 60,
+  previousResultMax: 80,
+  tcMax: 60,
+  quotaMax: 60,
+  notesMax: 600,
   idPattern: /^[a-zA-Z0-9_\-]+$/,
   slugPattern: /^[a-z0-9_\-]+$/,
 } as const;

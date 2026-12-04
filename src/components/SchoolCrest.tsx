@@ -32,16 +32,16 @@ export const SchoolCrest: React.FC<SchoolCrestProps> = ({
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         style={{ width: size, height: size }}
-        className={`rounded-full object-cover shrink-0 bg-black ${
-          inverted ? 'ring-1 ring-white/25' : 'ring-1 ring-[#6B0F1A]/30'
+        className={`rounded-full object-cover shrink-0 bg-[#0F294D] ${
+          inverted ? 'ring-1 ring-white/30' : 'ring-1 ring-[#1D4ED8]/30'
         } ${className}`}
       />
     );
   }
 
-  const shieldFill = inverted ? '#FFFFFF' : '#6B0F1A';
-  const innerStroke = inverted ? '#6B0F1A' : '#FFFFFF';
-  const accentFill = inverted ? '#4A0404' : '#111111';
+  const shieldFill = inverted ? '#FFFFFF' : '#1D4ED8';
+  const innerStroke = inverted ? '#1D4ED8' : '#FFFFFF';
+  const accentFill = inverted ? '#1E3A8A' : '#0F294D';
 
   return (
     <svg

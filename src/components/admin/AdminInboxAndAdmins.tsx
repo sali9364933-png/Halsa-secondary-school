@@ -69,7 +69,7 @@ export const AdminMessagesManager: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-[#111111]">
+        <h2 className="text-xl font-bold text-[#0F294D]">
           {t.admin.messagesTab}
         </h2>
         <p className="text-xs text-neutral-500 mt-0.5">
@@ -84,7 +84,7 @@ export const AdminMessagesManager: React.FC = () => {
       )}
 
       {contactMessages.length === 0 ? (
-        <div className="bg-white border border-[#E5DCDC] p-10 text-center text-sm text-neutral-500">
+        <div className="bg-white border border-[#DBEAFE] p-10 text-center text-sm text-neutral-500">
           No contact inquiries received yet.
         </div>
       ) : (
@@ -94,8 +94,8 @@ export const AdminMessagesManager: React.FC = () => {
               key={msg.id}
               className={`bg-white border p-5 space-y-3 ${
                 msg.status === 'unread'
-                  ? 'border-[#6B0F1A]'
-                  : 'border-[#E5DCDC]'
+                  ? 'border-[#1D4ED8]'
+                  : 'border-[#DBEAFE]'
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -104,7 +104,7 @@ export const AdminMessagesManager: React.FC = () => {
                     <span
                       className={
                         msg.status === 'unread'
-                          ? 'text-[#6B0F1A] font-semibold uppercase'
+                          ? 'text-[#1D4ED8] font-semibold uppercase'
                           : 'uppercase'
                       }
                     >
@@ -121,7 +121,7 @@ export const AdminMessagesManager: React.FC = () => {
                       </>
                     )}
                   </div>
-                  <h3 className="text-base font-bold text-[#111111] mt-1">
+                  <h3 className="text-base font-bold text-[#0F294D] mt-1">
                     {msg.subject}
                   </h3>
                 </div>
@@ -130,11 +130,11 @@ export const AdminMessagesManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => toggleStatus(msg)}
-                    className="px-3 py-1.5 text-xs font-semibold border border-[#E5DCDC] hover:border-[#6B0F1A] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold border border-[#DBEAFE] hover:border-[#1D4ED8] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {msg.status === 'unread' ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#6B0F1A]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8]" />
                         <span>Mark Read</span>
                       </>
                     ) : (
@@ -150,14 +150,14 @@ export const AdminMessagesManager: React.FC = () => {
                       setDeleteError(null);
                       setDeleteTarget(msg);
                     }}
-                    className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                    className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              <p className="text-sm text-neutral-700 leading-relaxed whitespace-pre-line border-t border-[#EFE8E8] pt-3">
+              <p className="text-sm text-neutral-700 leading-relaxed whitespace-pre-line border-t border-[#EFF6FF] pt-3">
                 {msg.message}
               </p>
             </div>
@@ -253,7 +253,7 @@ export const AdminUsersManager: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-[#111111]">
+        <h2 className="text-xl font-bold text-[#0F294D]">
           {t.admin.adminsTab}
         </h2>
         <p className="text-xs text-neutral-500 mt-0.5">
@@ -261,11 +261,11 @@ export const AdminUsersManager: React.FC = () => {
         </p>
       </div>
 
-      <div className="bg-white border border-[#E5DCDC] p-5 flex items-center justify-between gap-4">
+      <div className="bg-white border border-[#DBEAFE] p-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <UserCheck className="w-5 h-5 text-[#6B0F1A]" />
+          <UserCheck className="w-5 h-5 text-[#1D4ED8]" />
           <div>
-            <p className="text-sm font-bold text-[#111111]">
+            <p className="text-sm font-bold text-[#0F294D]">
               {SUPER_ADMIN_EMAIL}
             </p>
             <p className="text-xs font-mono text-neutral-500">
@@ -278,9 +278,9 @@ export const AdminUsersManager: React.FC = () => {
       {isSuperAdmin && (
         <form
           onSubmit={handleAddAdmin}
-          className="bg-white border border-[#E5DCDC] p-5 space-y-4"
+          className="bg-white border border-[#DBEAFE] p-5 space-y-4"
         >
-          <h3 className="text-sm font-bold text-[#111111]">
+          <h3 className="text-sm font-bold text-[#0F294D]">
             Authorize Secondary Admin by Firebase UID
           </h3>
           {errorMsg && (
@@ -295,7 +295,7 @@ export const AdminUsersManager: React.FC = () => {
               placeholder="Firebase User UID"
               value={uidInput}
               onChange={(e) => setUidInput(e.target.value)}
-              className="px-3 py-2 border border-[#E5DCDC] text-xs font-mono"
+              className="px-3 py-2 border border-[#DBEAFE] text-xs font-mono"
             />
             <input
               type="email"
@@ -303,20 +303,20 @@ export const AdminUsersManager: React.FC = () => {
               placeholder="Verified Google Email"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              className="px-3 py-2 border border-[#E5DCDC] text-xs"
+              className="px-3 py-2 border border-[#DBEAFE] text-xs"
             />
             <input
               type="text"
               placeholder="Staff Name"
               value={displayNameInput}
               onChange={(e) => setDisplayNameInput(e.target.value)}
-              className="px-3 py-2 border border-[#E5DCDC] text-xs"
+              className="px-3 py-2 border border-[#DBEAFE] text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{saving ? 'Adding...' : 'Authorize Admin'}</span>
@@ -324,17 +324,17 @@ export const AdminUsersManager: React.FC = () => {
         </form>
       )}
 
-      <div className="bg-white border border-[#E5DCDC] overflow-x-auto">
+      <div className="bg-white border border-[#DBEAFE] overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#E5DCDC] bg-[#FAF8F7] text-xs font-mono text-neutral-600">
+            <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
               <th className="py-3 px-4">Email</th>
               <th className="py-3 px-4">Name</th>
               <th className="py-3 px-4">UID</th>
               <th className="py-3 px-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EFE8E8]">
+          <tbody className="divide-y divide-[#EFF6FF]">
             {admins.length === 0 ? (
               <tr>
                 <td colSpan={4} className="py-6 text-center text-neutral-500 text-xs">
@@ -357,7 +357,7 @@ export const AdminUsersManager: React.FC = () => {
                           setDeleteError(null);
                           setDeleteTarget(a);
                         }}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

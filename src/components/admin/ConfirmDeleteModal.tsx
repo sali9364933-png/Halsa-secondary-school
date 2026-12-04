@@ -31,20 +31,20 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
       onClick={() => !loading && onCancel()}
     >
       <div
-        className="bg-white max-w-md w-full border border-[#E5DCDC] p-6 space-y-4"
+        className="bg-white max-w-md w-full border border-[#DBEAFE] p-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-delete-title"
       >
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-red-50 text-[#6B0F1A] shrink-0">
+          <div className="p-2 bg-red-50 text-[#1D4ED8] shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1.5 min-w-0 flex-1">
             <h3
               id="confirm-delete-title"
-              className="text-base font-bold text-[#111111]"
+              className="text-base font-bold text-[#0F294D]"
             >
               {t.admin.confirmDeleteTitle}
             </h3>
@@ -52,7 +52,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
               {t.admin.confirmDeleteBody}
             </p>
             {itemName && (
-              <p className="text-xs font-mono bg-[#FAF8F7] border border-[#E5DCDC] px-2.5 py-1.5 text-[#111111] break-words">
+              <p className="text-xs font-mono bg-[#F8FBFF] border border-[#DBEAFE] px-2.5 py-1.5 text-[#0F294D] break-words">
                 {itemName}
               </p>
             )}
@@ -70,7 +70,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] text-neutral-700 hover:bg-[#FAF8F7] cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] text-neutral-700 hover:bg-[#F8FBFF] cursor-pointer"
           >
             {t.admin.cancel}
           </button>
@@ -78,7 +78,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className="px-4 py-2 text-xs font-semibold bg-[#6B0F1A] hover:bg-[#4A0404] disabled:opacity-60 text-white cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white cursor-pointer"
           >
             {loading ? '...' : t.admin.confirmDeleteBtn}
           </button>

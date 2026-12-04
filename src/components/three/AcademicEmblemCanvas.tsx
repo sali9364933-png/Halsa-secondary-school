@@ -64,48 +64,48 @@ function createAcademicEmblemGroup(isCompact: boolean): {
     return m;
   };
 
-  // Distinct PBR material palette (metalness & roughness separation >= 0.25)
+  // Distinct PBR material palette: Royal Blue, Sapphire & Porcelain White
   const goldMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      metalness: 0.86,
-      roughness: 0.22,
+      color: 0x1d4ed8,
+      metalness: 0.78,
+      roughness: 0.24,
     })
   );
   const warmBronzeMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      metalness: 0.72,
-      roughness: 0.34,
+      color: 0x3b82f6,
+      metalness: 0.66,
+      roughness: 0.3,
     })
   );
   const slateCoreMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      metalness: 0.22,
-      roughness: 0.58,
+      color: 0x1e3a8a,
+      metalness: 0.28,
+      roughness: 0.52,
       flatShading: true,
     })
   );
   const slateTrimMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      metalness: 0.18,
-      roughness: 0.64,
+      color: 0x2563eb,
+      metalness: 0.22,
+      roughness: 0.56,
     })
   );
   const parchmentMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      metalness: 0.04,
-      roughness: 0.82,
+      color: 0xffffff,
+      metalness: 0.05,
+      roughness: 0.78,
     })
   );
   const wireAccentMat = trackMat(
     new THREE.MeshBasicMaterial({
-      color: 0xfbbf24,
+      color: 0x93c5fd,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.42,
     })
   );
 
@@ -398,11 +398,11 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
     const isMobileViewport = window.innerWidth < 768;
     const useSimpleMode = compact || isMobileViewport || probe.isSoftwareGl;
 
-    const width = Math.max(container.clientWidth, 280);
-    const height = Math.max(container.clientHeight, 280);
+    const width = Math.max(container.clientWidth, 120);
+    const height = Math.max(container.clientHeight, 120);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.032);
+    scene.fog = new THREE.FogExp2(0xeff6ff, 0.022);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
     camera.position.set(0, 0.15, isMobileViewport ? 6.9 : 6.1);
@@ -438,15 +438,15 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    // 3-Point Studio Lighting (zero shadow maps needed for crisp performance)
-    const keyLight = new THREE.DirectionalLight(0xfff5db, 2.25);
+    // 3-Point Studio Lighting calibrated for crisp Blue & White surfaces
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
     keyLight.position.set(5, 7, 6);
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e3a8a, 1.05);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.45);
+    const rimLight = new THREE.DirectionalLight(0x3b82f6, 1.45);
     rimLight.position.set(-5, 3, -5);
     scene.add(rimLight);
 
@@ -458,9 +458,9 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
     const moteCount = useSimpleMode ? 14 : 36;
     const moteGeo = new THREE.OctahedronGeometry(0.05, 0);
     const moteMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      metalness: 0.78,
-      roughness: 0.28,
+      color: 0x2563eb,
+      metalness: 0.72,
+      roughness: 0.26,
     });
     const motes = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
 
@@ -687,12 +687,12 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
   if (fallbackActive) {
     return (
       <div
-        className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] ${className}`}
+        className={`relative flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#EFF6FF] to-[#DBEAFE] ${className}`}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_40%,rgba(245,158,11,0.18),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_40%,rgba(29,78,216,0.12),transparent_60%)]" />
         <svg
           viewBox="0 0 280 280"
-          className="relative w-64 h-64 sm:w-80 sm:h-80 drop-shadow-[0_24px_48px_rgba(0,0,0,0.55)]"
+          className="relative w-64 h-64 sm:w-80 sm:h-80 drop-shadow-[0_24px_48px_rgba(29,78,216,0.22)]"
           aria-hidden="true"
         >
           <circle
@@ -700,10 +700,10 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
             cy="140"
             r="96"
             fill="none"
-            stroke="#F59E0B"
+            stroke="#1D4ED8"
             strokeWidth="2"
             strokeDasharray="6 6"
-            opacity="0.7"
+            opacity="0.6"
           />
           <ellipse
             cx="140"
@@ -712,7 +712,7 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
             ry="44"
             transform="rotate(-24 140 140)"
             fill="none"
-            stroke="#F59E0B"
+            stroke="#1D4ED8"
             strokeWidth="3"
           />
           <ellipse
@@ -722,22 +722,22 @@ export const AcademicEmblemCanvas: React.FC<AcademicEmblemCanvasProps> = ({
             ry="44"
             transform="rotate(28 140 140)"
             fill="none"
-            stroke="#D97706"
+            stroke="#3B82F6"
             strokeWidth="2.5"
             opacity="0.85"
           />
-          <circle cx="140" cy="140" r="56" fill="#1E293B" stroke="#F59E0B" strokeWidth="2.5" />
+          <circle cx="140" cy="140" r="56" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="3" />
           <path
             d="M140 52 L192 74 L140 96 L88 74 Z"
-            fill="#334155"
-            stroke="#F59E0B"
+            fill="#2563EB"
+            stroke="#FFFFFF"
             strokeWidth="2.5"
           />
           <path
             d="M92 186 Q116 172 140 184 Q164 172 188 186 L188 214 Q164 202 140 214 Q116 202 92 214 Z"
-            fill="#F8FAFC"
-            stroke="#F59E0B"
-            strokeWidth="2"
+            fill="#FFFFFF"
+            stroke="#1D4ED8"
+            strokeWidth="2.5"
           />
         </svg>
       </div>

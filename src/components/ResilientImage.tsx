@@ -26,12 +26,12 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (!src || !isSafeHttpUrl(src) || !resolvedSrc || failed) {
     return (
       <div
-        className={`bg-gradient-to-br from-[#1E293B] via-[#334155] to-[#0F172A] flex flex-col items-center justify-center p-4 text-white/85 select-none ${className}`}
+        className={`bg-gradient-to-br from-[#EFF6FF] via-[#DBEAFE] to-[#BFDBFE] flex flex-col items-center justify-center p-4 text-[#1E3A8A]/85 select-none ${className}`}
         role="img"
         aria-label={alt}
       >
-        <ImageIcon className="w-7 h-7 opacity-70 mb-2" />
-        <span className="text-xs font-medium text-center line-clamp-2 opacity-80">
+        <ImageIcon className="w-7 h-7 opacity-75 mb-2 text-[#1D4ED8]" />
+        <span className="text-xs font-medium text-center line-clamp-2 opacity-85">
           {fallbackLabel || alt}
         </span>
       </div>

@@ -48,26 +48,28 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F294D]/65 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Student Portal"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-600/40 bg-[#0F172A] text-[#F8FAFC] shadow-2xl"
+        className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-blue-200 bg-white text-[#0F294D] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/60 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-blue-100 bg-[#EFF6FF] px-6 py-4">
           <div className="flex items-center gap-3">
             <img
               src={resolvedLogoUrl || schoolInfo.logoUrl}
               alt="Halsa Secondary School Crest"
-              className="h-9 w-9 rounded-full object-cover ring-1 ring-[#F59E0B]/60"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#1D4ED8]/40"
             />
             <div>
-              <h2 className="text-lg font-bold tracking-tight">Student Portal</h2>
-              <p className="font-mono text-xs text-slate-400">
+              <h2 className="text-lg font-bold tracking-tight text-[#0F294D]">
+                Student Portal
+              </h2>
+              <p className="font-mono text-xs text-[#1E3A8A]">
                 {schoolInfo.schoolNameEn} · EIIN {schoolInfo.eiin}
               </p>
             </div>
@@ -80,15 +82,15 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                 onClose();
                 onOpenAdmin();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-[#334155]/60 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-[#F59E0B] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
               Faculty Admin
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+              className="rounded-lg p-2 text-[#1E3A8A] transition-colors hover:bg-blue-100 hover:text-[#0F294D]"
               aria-label="Close portal"
             >
               <X className="h-5 w-5" />
@@ -96,14 +98,14 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-b border-slate-800 px-6 py-3">
+        <div className="flex flex-wrap gap-2 border-b border-blue-100 bg-[#F8FBFF] px-6 py-3">
           <button
             type="button"
             onClick={() => setTab('notices')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               tab === 'notices'
-                ? 'bg-[#F59E0B] text-[#0F172A]'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#1E3A8A] hover:bg-blue-100/70'
             }`}
           >
             <Bell className="h-3.5 w-3.5" />
@@ -114,8 +116,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
             onClick={() => setTab('routines')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               tab === 'routines'
-                ? 'bg-[#F59E0B] text-[#0F172A]'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#1E3A8A] hover:bg-blue-100/70'
             }`}
           >
             <CalendarClock className="h-3.5 w-3.5" />
@@ -126,8 +128,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
             onClick={() => setTab('results')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               tab === 'results'
-                ? 'bg-[#F59E0B] text-[#0F172A]'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#1E3A8A] hover:bg-blue-100/70'
             }`}
           >
             <Award className="h-3.5 w-3.5" />
@@ -138,8 +140,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
             onClick={() => setTab('schedule')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               tab === 'schedule'
-                ? 'bg-[#F59E0B] text-[#0F172A]'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#1E3A8A] hover:bg-blue-100/70'
             }`}
           >
             <Calendar className="h-3.5 w-3.5" />
@@ -150,8 +152,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
             onClick={() => setTab('gallery')}
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               tab === 'gallery'
-                ? 'bg-[#F59E0B] text-[#0F172A]'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#1E3A8A] hover:bg-blue-100/70'
             }`}
           >
             <Images className="h-3.5 w-3.5" />
@@ -165,18 +167,18 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
               {publishedNotices.map((notice) => (
                 <div
                   key={notice.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-700/60 bg-[#334155]/35 p-4 transition-colors hover:border-[#F59E0B]/50"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-blue-200 bg-[#F8FBFF] p-4 transition-colors hover:border-[#1D4ED8]"
                 >
                   <div>
-                    <div className="font-mono text-xs text-[#F59E0B]">
+                    <div className="font-mono text-xs text-[#1D4ED8]">
                       {notice.publishedDate} · {notice.category}
                       {notice.isPinned ? ' · Important' : ''}
                     </div>
-                    <h3 className="mt-1 text-base font-semibold text-[#F8FAFC]">
+                    <h3 className="mt-1 text-base font-semibold text-[#0F294D]">
                       {notice.titleEn}
                     </h3>
                     {notice.summaryEn && (
-                      <p className="mt-1 text-sm text-slate-300">
+                      <p className="mt-1 text-sm text-slate-600">
                         {notice.summaryEn}
                       </p>
                     )}
@@ -184,7 +186,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectNotice(notice)}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-500/60 px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-[#F59E0B] hover:text-[#F59E0B]"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white transition-colors"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Read Circular
@@ -197,47 +199,47 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
           {tab === 'routines' && (
             <div className="space-y-4">
               {publishedRoutines.length === 0 ? (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-500">
                   বর্তমানে কোনো প্রকাশিত পরীক্ষার রুটিন নেই।
                 </p>
               ) : (
                 publishedRoutines.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-xl border border-slate-700/60 bg-[#334155]/30 p-4 space-y-3"
+                    className="rounded-xl border border-blue-200 bg-[#F8FBFF] p-4 space-y-3"
                   >
                     <div>
-                      <div className="font-mono text-xs text-[#F59E0B]">
+                      <div className="font-mono text-xs text-[#1D4ED8]">
                         {r.classLevel} · {r.examName} · {r.publishedDate}
                       </div>
-                      <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">
+                      <h3 className="mt-1 text-base font-bold text-[#0F294D]">
                         {r.titleBn || r.titleEn}
                       </h3>
                     </div>
                     {r.scheduleRows.length > 0 && (
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto rounded-lg border border-blue-100 bg-white p-2">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-700 text-slate-400 font-mono">
-                              <th className="py-2 pr-3">তারিখ</th>
+                            <tr className="border-b border-blue-100 text-[#1E3A8A] font-mono">
+                              <th className="py-2 pr-3 pl-2">তারিখ</th>
                               <th className="py-2 pr-3">সময়</th>
                               <th className="py-2 pr-3">বিষয়</th>
                               <th className="py-2">কক্ষ</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800">
+                          <tbody className="divide-y divide-blue-50">
                             {r.scheduleRows.map((row, idx) => (
                               <tr key={idx}>
-                                <td className="py-2 pr-3 font-mono text-[#FBBF24]">
+                                <td className="py-2 pr-3 pl-2 font-mono text-[#1D4ED8] tabular-nums">
                                   {row.examDate}
                                 </td>
-                                <td className="py-2 pr-3 font-mono text-slate-300">
+                                <td className="py-2 pr-3 font-mono text-slate-600 tabular-nums">
                                   {row.timeSlot}
                                 </td>
-                                <td className="py-2 pr-3 font-semibold text-white">
+                                <td className="py-2 pr-3 font-semibold text-[#0F294D]">
                                   {row.subject}
                                 </td>
-                                <td className="py-2 text-slate-300">
+                                <td className="py-2 text-slate-600">
                                   {row.roomOrShift || '—'}
                                 </td>
                               </tr>
@@ -255,18 +257,18 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
           {tab === 'results' && (
             <div className="space-y-4">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1D4ED8]/70" />
                 <input
                   type="text"
                   value={rollQuery}
                   onChange={(e) => setRollQuery(e.target.value)}
                   placeholder="রোল নম্বর বা শিক্ষার্থীর নাম দিয়ে খুঁজুন..."
-                  className="w-full rounded-xl border border-slate-700 bg-[#1E293B] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-400 focus:border-[#F59E0B] focus:outline-none"
+                  className="w-full rounded-xl border border-blue-200 bg-[#F8FBFF] py-2 pl-9 pr-3 text-xs text-[#0F294D] placeholder-slate-400 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
                 />
               </div>
 
               {publishedResults.length === 0 ? (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-500">
                   বর্তমানে কোনো প্রকাশিত পরীক্ষার রেজাল্ট নেই।
                 </p>
               ) : (
@@ -283,45 +285,45 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                   return (
                     <div
                       key={res.id}
-                      className="rounded-xl border border-slate-700/60 bg-[#334155]/30 p-4 space-y-3"
+                      className="rounded-xl border border-blue-200 bg-[#F8FBFF] p-4 space-y-3"
                     >
                       <div>
-                        <div className="font-mono text-xs text-[#F59E0B]">
+                        <div className="font-mono text-xs text-[#1D4ED8]">
                           {res.classLevel} · {res.examName}
                           {res.passRate ? ` · পাশের হার ${res.passRate}` : ''}
                         </div>
-                        <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">
+                        <h3 className="mt-1 text-base font-bold text-[#0F294D]">
                           {res.titleBn || res.titleEn}
                         </h3>
                       </div>
                       {rows.length > 0 && (
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto rounded-lg border border-blue-100 bg-white p-2">
                           <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                              <tr className="border-b border-slate-700 text-slate-400 font-mono">
-                                <th className="py-2 pr-3">রোল</th>
+                              <tr className="border-b border-blue-100 text-[#1E3A8A] font-mono">
+                                <th className="py-2 pr-3 pl-2">রোল</th>
                                 <th className="py-2 pr-3">নাম</th>
                                 <th className="py-2 pr-3">জিপিএ</th>
                                 <th className="py-2 pr-3">গ্রেড</th>
                                 <th className="py-2">ফলাফল</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-800">
+                            <tbody className="divide-y divide-blue-50">
                               {rows.map((row, idx) => (
                                 <tr key={idx}>
-                                  <td className="py-2 pr-3 font-mono font-bold text-[#FBBF24]">
+                                  <td className="py-2 pr-3 pl-2 font-mono font-bold text-[#1D4ED8] tabular-nums">
                                     {row.roll}
                                   </td>
-                                  <td className="py-2 pr-3 font-semibold text-white">
+                                  <td className="py-2 pr-3 font-semibold text-[#0F294D]">
                                     {row.studentName}
                                   </td>
-                                  <td className="py-2 pr-3 font-mono text-white">
+                                  <td className="py-2 pr-3 font-mono text-[#0F294D] tabular-nums">
                                     {row.gpa || '—'}
                                   </td>
-                                  <td className="py-2 pr-3 font-mono text-amber-300">
+                                  <td className="py-2 pr-3 font-mono text-[#1D4ED8] font-semibold">
                                     {row.grade || '—'}
                                   </td>
-                                  <td className="py-2 text-emerald-300">
+                                  <td className="py-2 text-emerald-700 font-semibold">
                                     {row.status}
                                   </td>
                                 </tr>
@@ -342,10 +344,10 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
               {dailyRoutine.map((item) => (
                 <div
                   key={item.id}
-                  className="overflow-hidden rounded-xl border border-slate-700/60 bg-[#334155]/35"
+                  className="overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF]"
                 >
                   {item.imageUrl && (
-                    <div className="aspect-[16/9] bg-slate-900">
+                    <div className="aspect-[16/9] bg-blue-50">
                       <ResilientImage
                         src={item.imageUrl}
                         alt={item.titleEn}
@@ -354,14 +356,14 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                     </div>
                   )}
                   <div className="p-5">
-                    <div className="font-mono text-xs text-[#F59E0B]">
+                    <div className="font-mono text-xs text-[#1D4ED8]">
                       {item.timeSlot || 'Academic Session'} ·{' '}
                       {item.badgeTextEn || item.category}
                     </div>
-                    <h3 className="mt-1.5 text-base font-semibold text-[#F8FAFC]">
+                    <h3 className="mt-1.5 text-base font-semibold text-[#0F294D]">
                       {item.titleEn}
                     </h3>
-                    <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                       {item.descriptionEn}
                     </p>
                   </div>
@@ -375,9 +377,9 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
               {publishedGallery.map((item) => (
                 <div
                   key={item.id}
-                  className="overflow-hidden rounded-xl border border-slate-700/60 bg-[#334155]/35"
+                  className="overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF]"
                 >
-                  <div className="aspect-[16/10] bg-slate-900">
+                  <div className="aspect-[16/10] bg-blue-50">
                     <ResilientImage
                       src={item.imageUrl}
                       alt={item.titleEn}
@@ -385,10 +387,10 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                     />
                   </div>
                   <div className="p-4">
-                    <div className="font-mono text-xs text-[#F59E0B]">
+                    <div className="font-mono text-xs text-[#1D4ED8]">
                       {item.eventDate} · {item.category}
                     </div>
-                    <h3 className="mt-1 text-sm font-semibold text-[#F8FAFC]">
+                    <h3 className="mt-1 text-sm font-semibold text-[#0F294D]">
                       {item.titleEn}
                     </h3>
                   </div>

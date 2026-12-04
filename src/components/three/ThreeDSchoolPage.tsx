@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
   Bell,
@@ -22,12 +21,15 @@ import {
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { SCHOOL_PHOTOS } from '../../data/defaultSchoolData';
-import { db, useResolvedMediaUrl } from '../../lib/firebase';
+import { useResolvedMediaUrl } from '../../lib/firebase';
 import { EventRecord, NoticeRecord } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 import { AcademicEmblemCanvas, EmblemFocus } from './AcademicEmblemCanvas';
+import { AdmissionFormCard } from './AdmissionFormCard';
 import { AnimatedStatCard } from './AnimatedStatCard';
 import { ExamsAndResultsSection } from './ExamsAndResultsSection';
+import { FallingStationeryEffect } from './FallingStationeryEffect';
+import { FloatingQuranHadithBanner } from './FloatingQuranHadithBanner';
 import { StudentPortalModal } from './StudentPortalModal';
 import { TiltCard3D } from './TiltCard3D';
 import { VirtualTourModal } from './VirtualTourModal';
@@ -104,16 +106,6 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
   const [activeTimelineItem, setActiveTimelineItem] =
     useState<TimelineNewsItem | null>(null);
 
-  // Admissions Form State
-  const [studentName, setStudentName] = useState('');
-  const [parentEmail, setParentEmail] = useState('');
-  const [gradeLevel, setGradeLevel] = useState('Grade IX — Science');
-  const [submitting, setSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
     const target = document.getElementById(id.replace('#', ''));
@@ -155,59 +147,10 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
       })),
   ].slice(0, 5);
 
-  const handleAdmissionsSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitStatus(null);
-
-    const trimmedName = studentName.trim();
-    const trimmedEmail = parentEmail.trim();
-
-    if (trimmedName.length < 2) {
-      setSubmitStatus({
-        type: 'error',
-        text: 'Please enter the prospective student name (at least 2 characters).',
-      });
-      return;
-    }
-
-    if (trimmedEmail.length < 5 || !trimmedEmail.includes('@')) {
-      setSubmitStatus({
-        type: 'error',
-        text: 'Please enter a valid parent or guardian email address.',
-      });
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await addDoc(collection(db, 'contactMessages'), {
-        senderName: trimmedName,
-        senderEmail: trimmedEmail,
-        subject: `Admissions Inquiry — ${gradeLevel}`,
-        message: `Admission inquiry submitted for student ${trimmedName} applying for ${gradeLevel}. Parent contact email: ${trimmedEmail}.`,
-        status: 'unread',
-        createdAt: serverTimestamp(),
-      });
-      setStudentName('');
-      setParentEmail('');
-      setSubmitStatus({
-        type: 'success',
-        text: 'Inquiry received. Our Admissions Office will contact you within two school days.',
-      });
-    } catch {
-      setSubmitStatus({
-        type: 'error',
-        text: 'Unable to submit inquiry right now. Please try again or call our office.',
-      });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#0F172A] text-[#F8FAFC] flex flex-col">
+    <div className="min-h-screen bg-white text-[#0F294D] flex flex-col">
       {/* 1. Sticky Navigation Bar (3-Zone Contract) */}
-      <header className="sticky top-0 z-40 border-b border-slate-700/50 bg-[#0F172A]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-blue-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Zone 1: School Logo & Wordmark */}
           <a
@@ -221,13 +164,13 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             <img
               src={resolvedLogoUrl || schoolInfo.logoUrl}
               alt={`${schoolInfo.schoolNameEn} Logo`}
-              className="h-10 w-10 rounded-full object-cover ring-1 ring-[#F59E0B]/60 transition-transform duration-300 group-hover:scale-105"
+              className="h-10 w-10 rounded-full object-cover ring-2 ring-[#1D4ED8]/35 transition-transform duration-300 group-hover:scale-105"
             />
             <div className="leading-tight">
-              <div className="text-sm sm:text-base font-bold tracking-tight text-[#F8FAFC]">
+              <div className="text-sm sm:text-base font-bold tracking-tight text-[#0F294D]">
                 HALSA SECONDARY SCHOOL
               </div>
-              <div className="font-mono text-[11px] tracking-wider text-slate-400">
+              <div className="font-mono text-[11px] tracking-wider text-[#1D4ED8]">
                 EST. {schoolInfo.establishedYear} · MIRPUR, KUSHTIA
               </div>
             </div>
@@ -246,7 +189,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                   e.preventDefault();
                   scrollToSection(link.href);
                 }}
-                className="text-sm font-medium text-slate-300 transition-colors hover:text-[#F59E0B]"
+                className="text-sm font-medium text-[#1E3A8A]/85 transition-colors hover:text-[#1D4ED8] whitespace-nowrap shrink-0"
               >
                 {link.label}
               </a>
@@ -258,7 +201,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             <button
               type="button"
               onClick={() => setPortalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-bold tracking-wide text-[#0F172A] shadow-lg shadow-[#F59E0B]/15 transition-all hover:bg-[#FBBF24] hover:-translate-y-0.5"
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-bold tracking-wide text-white shadow-md shadow-blue-600/20 transition-all hover:bg-[#1E40AF] hover:-translate-y-0.5 whitespace-nowrap shrink-0"
             >
               <GraduationCap className="h-4 w-4" />
               Student Portal
@@ -267,7 +210,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="inline-flex md:hidden items-center justify-center rounded-lg border border-slate-700 p-2 text-slate-200 hover:border-[#F59E0B]"
+              className="inline-flex md:hidden items-center justify-center rounded-lg border border-blue-200 p-2 text-[#1E3A8A] hover:border-[#1D4ED8]"
               aria-label="Toggle Menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -282,7 +225,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-[#0F172A] px-4 py-4 space-y-2">
+          <div className="md:hidden border-t border-blue-100 bg-white px-4 py-4 space-y-2">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -291,7 +234,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                   e.preventDefault();
                   scrollToSection(link.href);
                 }}
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-[#F59E0B]"
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-[#1E3A8A] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
               >
                 {link.label}
               </a>
@@ -302,7 +245,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 setMobileMenuOpen(false);
                 setPortalOpen(true);
               }}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2.5 text-sm font-bold text-[#0F172A]"
+              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-sm font-bold text-white"
             >
               <GraduationCap className="h-4 w-4" />
               Student Portal
@@ -315,16 +258,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 1. Official Notice Board (First Section at Top) */}
         <section
           id="notices"
-          className="border-b border-slate-800/90 bg-[#0B1222] py-8 sm:py-10"
+          className="border-b border-blue-200/75 bg-[#EFF6FF] py-8 sm:py-10"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-blue-200/80 pb-4">
               <div>
-                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                   <Bell className="h-3.5 w-3.5" />
                   <span>অফিশিয়াল নোটিশ বোর্ড · Official Notice Board</span>
                 </div>
-                <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">
+                <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#0F294D]">
                   সর্বশেষ বিজ্ঞপ্তি ও জরুরি নোটিশ
                 </h2>
               </div>
@@ -332,7 +275,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToSection('exams-results')}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#FBBF24]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1E40AF]"
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
                   <span>পরীক্ষার রুটিন ও রেজাল্ট</span>
@@ -340,16 +283,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setPortalOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#1E293B] px-3.5 py-2 text-xs font-semibold text-[#F59E0B] transition-colors hover:border-[#F59E0B] hover:bg-[#334155]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-blue-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-blue-50"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
+                  <BookOpen className="h-3.5 w-3.5 text-[#1D4ED8]" />
                   <span>সকল নোটিশ দেখুন ({notices.filter((n) => n.isPublished).length})</span>
                 </button>
               </div>
             </div>
 
             {publishedNotices.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-slate-800 bg-[#0F172A] p-6 text-center text-sm text-slate-400">
+              <div className="mt-6 rounded-xl border border-blue-200 bg-white p-6 text-center text-sm text-slate-600">
                 বর্তমানে কোনো প্রকাশিত নোটিশ নেই।
               </div>
             ) : (
@@ -359,48 +302,53 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     key={notice.id}
                     type="button"
                     onClick={() => onSelectNotice(notice)}
-                    className="group text-left flex flex-col justify-between rounded-xl border border-slate-700/70 bg-[#1E293B]/65 p-5 transition-all hover:border-[#F59E0B]/70 hover:bg-[#1E293B]"
+                    className="group text-left flex flex-col justify-between rounded-xl border border-blue-200/90 bg-white p-5 shadow-sm transition-all hover:border-[#1D4ED8] hover:shadow-md"
                   >
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-500 tabular-nums">
                         {notice.isPinned && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#F59E0B]/20 px-2 py-0.5 font-semibold text-[#FBBF24]">
-                            <Pin className="h-3 w-3" />
-                            পিনকৃত
-                          </span>
+                          <>
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8]">
+                              <Pin className="h-3 w-3" />
+                              পিনকৃত
+                            </span>
+                            <span>·</span>
+                          </>
                         )}
-                        <span className="text-[#F59E0B]">{notice.category}</span>
+                        <span className="font-semibold text-[#1D4ED8]">
+                          {notice.category}
+                        </span>
                         <span>·</span>
                         <span>{notice.publishedDate}</span>
                       </div>
 
-                      <h3 className="mt-2.5 text-base font-bold text-[#F8FAFC] leading-snug group-hover:text-[#FBBF24] transition-colors line-clamp-2">
+                      <h3 className="mt-2.5 text-base font-bold text-[#0F294D] leading-snug group-hover:text-[#1D4ED8] transition-colors line-clamp-2">
                         {notice.titleBn || notice.titleEn}
                       </h3>
                       {notice.titleBn && notice.titleEn && notice.titleBn !== notice.titleEn && (
-                        <p className="mt-1 text-xs font-medium text-slate-400 line-clamp-1">
+                        <p className="mt-1 text-xs font-medium text-slate-500 line-clamp-1">
                           {notice.titleEn}
                         </p>
                       )}
                       {(notice.summaryBn || notice.summaryEn) && (
-                        <p className="mt-2 text-xs leading-relaxed text-slate-300 line-clamp-2">
+                        <p className="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-2">
                           {notice.summaryBn || notice.summaryEn}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-700/50 pt-3 text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+                    <div className="mt-4 flex items-center justify-between border-t border-blue-100 pt-3 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
                         {notice.attachmentType !== 'none' && notice.attachmentUrl ? (
                           <>
-                            <FileText className="h-3.5 w-3.5 text-[#F59E0B]" />
+                            <FileText className="h-3.5 w-3.5 text-[#1D4ED8]" />
                             <span>{notice.attachmentType.toUpperCase()} সংযুক্ত</span>
                           </>
                         ) : (
                           <span>অফিশিয়াল বিজ্ঞপ্তি</span>
                         )}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#F59E0B] group-hover:translate-x-0.5 transition-transform">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] group-hover:translate-x-0.5 transition-transform">
                         বিস্তারিত পড়ুন
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
@@ -415,33 +363,33 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 2. Interactive 3D Hero Section */}
         <section
           id="hero"
-          className="relative overflow-hidden bg-gradient-to-b from-[#0F172A] via-[#111C35] to-[#0F172A] min-h-[calc(100vh-4rem)] flex items-center"
+          className="relative overflow-hidden bg-gradient-to-b from-white via-[#F0F7FF] to-[#DBEAFE]/65 min-h-[calc(100vh-4rem)] flex items-center"
         >
           {/* Ambient radial gradient behind 3D stage (no backdrop-blur over WebGL) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-[-8%] top-1/2 -translate-y-1/2 h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.14)_0%,rgba(51,65,85,0.12)_45%,transparent_72%)]"
+            className="pointer-events-none absolute right-[-8%] top-1/2 -translate-y-1/2 h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.14)_0%,rgba(191,219,254,0.22)_45%,transparent_72%)]"
           />
 
           <div className="mx-auto grid w-full max-w-7xl grid-cols-1 lg:grid-cols-12 items-center gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
             {/* Left Copy & CTAs */}
             <div className="lg:col-span-6 relative z-10">
-              <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#F59E0B]">
+              <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#1D4ED8]">
                 Halsa Secondary School · Est. {schoolInfo.establishedYear} · হালসা মাধ্যমিক বিদ্যালয়
               </div>
 
-              <h1 className="mt-4 text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-[#F8FAFC] leading-[1.12]">
+              <h1 className="mt-4 text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-[#0F294D] leading-[1.12]">
                 শ্রদ্ধা, ঐক্য ও ভালোবাসার এক অনন্য বিদ্যাপীঠ
               </h1>
 
-              <div className="mt-5 max-w-xl space-y-3 rounded-2xl border border-slate-700/70 border-l-4 border-l-[#F59E0B] bg-[#1E293B]/65 p-4 sm:p-5 text-sm sm:text-[15px] leading-relaxed text-slate-200">
+              <div className="mt-5 max-w-xl space-y-3 rounded-2xl border border-blue-200 bg-white/95 p-4 sm:p-5 text-sm sm:text-[15px] leading-relaxed text-slate-700 shadow-sm">
                 <p>
                   আমাদের শ্রদ্ধেয় শিক্ষকদের মধ্যে কখনো কখনো মতের অমিল কিংবা ছোটখাটো মনোমালিন্য দেখা দিলেও তাঁদের পারস্পরিক শ্রদ্ধা, ভালোবাসা ও সৌহার্দ্য সত্যিই প্রশংসনীয়। তাঁরা একসঙ্গে কাজ করেন, একসঙ্গে ভ্রমণ করেন, আনন্দ ভাগাভাগি করেন এবং সুন্দর মুহূর্তগুলো স্মৃতির পাতায় ধরে রাখেন।
                 </p>
                 <p>
                   শিক্ষকদের এই বন্ধন আমাদের জন্য এক অনন্য শিক্ষা। কারণ প্রকৃত সুন্দর সম্পর্ক মানে কখনো মতের অমিল হবে না, তা নয়; বরং সবকিছুর ঊর্ধ্বে উঠে একে অপরকে সম্মান করা, পাশে থাকা এবং একসঙ্গে এগিয়ে চলাই হলো প্রকৃত সৌন্দর্য।
                 </p>
-                <p className="font-medium text-[#FDE68A]">
+                <p className="font-semibold text-[#1D4ED8]">
                   আপনাদের এই ঐক্য, আন্তরিকতা ও সুন্দর সম্পর্ক সবসময় অটুট থাকুক। আপনাদের কাছ থেকেই আমরা শুধু পাঠ্যবইয়ের শিক্ষা নয়, জীবনের সুন্দর সম্পর্ক গড়ে তোলার শিক্ষাও পাই। ❤️
                 </p>
               </div>
@@ -450,7 +398,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToSection('admissions')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-6 py-3.5 text-sm font-bold text-[#0F172A] shadow-lg shadow-[#F59E0B]/20 transition-all hover:bg-[#FBBF24] hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-[#1E40AF] hover:-translate-y-0.5"
                 >
                   Apply Now
                   <ArrowRight className="h-4 w-4" />
@@ -459,16 +407,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setTourOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-500/50 bg-[#334155]/75 px-6 py-3.5 text-sm font-semibold text-[#F8FAFC] transition-all hover:border-[#F59E0B] hover:bg-[#334155]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-white px-6 py-3.5 text-sm font-semibold text-[#1E3A8A] shadow-sm transition-all hover:border-[#1D4ED8] hover:bg-[#EFF6FF]"
                 >
-                  <Compass className="h-4 w-4 text-[#F59E0B]" />
+                  <Compass className="h-4 w-4 text-[#1D4ED8]" />
                   Virtual Tour
                 </button>
               </div>
 
-              {/* Clean inline emblem inspection controls (opaque surface, zero backdrop-blur over WebGL) */}
-              <div className="mt-10 border-t border-slate-700/60 pt-5">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              {/* Clean inline emblem inspection controls */}
+              <div className="mt-10 border-t border-blue-200/80 pt-5">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
                   Interactive 3D Emblem Focus
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -486,8 +434,8 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                       onClick={() => setEmblemFocus(item.id)}
                       className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
                         emblemFocus === item.id
-                          ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#F8FAFC]'
-                          : 'border-slate-700 bg-[#1E293B] text-slate-300 hover:border-slate-500'
+                          ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-sm'
+                          : 'border-blue-200 bg-white text-[#1E3A8A] hover:border-[#1D4ED8]/60'
                       }`}
                     >
                       {item.label}
@@ -502,7 +450,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               <div className="relative h-[360px] sm:h-[440px] lg:h-[540px] w-full">
                 <AcademicEmblemCanvas focusTarget={emblemFocus} />
               </div>
-              <p className="mt-2 text-center font-mono text-[11px] text-slate-400">
+              <p className="mt-2 text-center font-mono text-[11px] text-slate-500">
                 Move cursor to tilt · Scroll to explore campus sections
               </p>
             </div>
@@ -515,23 +463,23 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 4. About & Heritage Section */}
         <section
           id="about"
-          className="border-t border-slate-800/80 bg-[#0F172A] py-20 sm:py-24"
+          className="border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6">
-                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                   Academic Prestige · Since 1970
                 </div>
-                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F294D]">
                   Rooted in Tradition, Built for the Future
                 </h2>
-                <p className="mt-5 text-base leading-relaxed text-slate-300">
+                <p className="mt-5 text-base leading-relaxed text-slate-700">
                   {schoolInfo.aboutEn}
                 </p>
 
-                <div className="mt-6 flex items-center gap-4 rounded-2xl border border-slate-700/60 bg-[#334155]/35 p-4">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#F59E0B]/50 bg-slate-900">
+                <div className="mt-6 flex items-center gap-4 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-blue-200 bg-[#EFF6FF]">
                     <ResilientImage
                       src={schoolInfo.headteacherPhotoUrl}
                       alt={schoolInfo.headteacherNameEn}
@@ -539,19 +487,19 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-[#1D4ED8]">
                       Current Headteacher · বর্তমান প্রধান শিক্ষক
                     </div>
-                    <div className="mt-0.5 text-base font-bold text-[#F8FAFC]">
+                    <div className="mt-0.5 text-base font-bold text-[#0F294D]">
                       {schoolInfo.headteacherNameEn}
                     </div>
-                    <div className="text-xs text-slate-300">
+                    <div className="text-xs text-slate-600">
                       {schoolInfo.headteacherNameBn} · {schoolInfo.headteacherTitleEn}
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-slate-800 pt-6 font-mono text-xs text-slate-300">
+                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-blue-200 pt-6 font-mono text-xs text-[#1E3A8A]">
                   <span>EIIN {schoolInfo.eiin}</span>
                   <span>·</span>
                   <span>{schoolInfo.statsStudents} Active Scholars</span>
@@ -561,7 +509,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               </div>
 
               <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="overflow-hidden rounded-2xl border border-slate-700/60 bg-[#334155]/30">
+                <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
                   <div className="aspect-[4/3]">
                     <ResilientImage
                       src={SCHOOL_PHOTOS.mainGate}
@@ -570,16 +518,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     />
                   </div>
                   <div className="p-4">
-                    <div className="font-mono text-[11px] text-[#F59E0B]">
+                    <div className="font-mono text-[11px] text-[#1D4ED8]">
                       Est. 1970 · Entrance
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-[#F8FAFC]">
+                    <div className="mt-1 text-sm font-semibold text-[#0F294D]">
                       Historic Main Gate
                     </div>
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-700/60 bg-[#334155]/30 sm:translate-y-6">
+                <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm sm:translate-y-6">
                   <div className="aspect-[4/3]">
                     <ResilientImage
                       src={SCHOOL_PHOTOS.academicBuilding}
@@ -588,10 +536,10 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     />
                   </div>
                   <div className="p-4">
-                    <div className="font-mono text-[11px] text-[#F59E0B]">
+                    <div className="font-mono text-[11px] text-[#1D4ED8]">
                       Grades VI–X · Campus Wing
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-[#F8FAFC]">
+                    <div className="mt-1 text-sm font-semibold text-[#0F294D]">
                       Academic Building
                     </div>
                   </div>
@@ -604,17 +552,17 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 4. Academics & Programs (CSS 3D Perspective Tilt Cards) */}
         <section
           id="academics"
-          className="border-t border-slate-800/80 bg-[#0B1222] py-20 sm:py-24"
+          className="border-t border-blue-100 bg-white py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+              <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                 Academics &amp; Programs
               </div>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+              <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F294D]">
                 Three Pillars of Holistic Secondary Education
               </h2>
-              <p className="mt-3 text-base text-slate-300">
+              <p className="mt-3 text-base text-slate-600">
                 Hover each pathway to inspect our interdisciplinary curriculum across science, humanities, and leadership.
               </p>
             </div>
@@ -624,19 +572,19 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 const Icon = program.icon;
                 return (
                   <TiltCard3D key={program.id}>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#0F172A]/80 text-[#F59E0B]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-200 bg-[#EFF6FF] text-[#1D4ED8]">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <div className="mt-6 font-mono text-xs uppercase tracking-wider text-[#F59E0B]">
+                    <div className="mt-6 font-mono text-xs uppercase tracking-wider text-[#1D4ED8]">
                       {program.tag}
                     </div>
-                    <h3 className="mt-2 text-2xl font-bold text-[#F8FAFC]">
+                    <h3 className="mt-2 text-2xl font-bold text-[#0F294D]">
                       {program.title}
                     </h3>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
                       {program.description}
                     </p>
-                    <div className="mt-6 border-t border-slate-500/25 pt-4 font-mono text-xs text-slate-300">
+                    <div className="mt-6 border-t border-blue-100 pt-4 font-mono text-xs text-[#1E3A8A]">
                       {program.highlights}
                     </div>
                   </TiltCard3D>
@@ -649,34 +597,34 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 5. Interactive Campus Highlights & Animated Stats */}
         <section
           id="campus-life"
-          className="relative border-t border-slate-800/80 bg-[#0F172A] py-20 sm:py-24 overflow-hidden"
+          className="relative border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24 overflow-hidden"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.09),transparent_55%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(29,78,216,0.08),transparent_55%)]"
           />
 
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                   Campus Life &amp; Impact
                 </div>
-                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F294D]">
                   Measured by Student Achievement
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPortalOpen(true)}
-                className="self-start inline-flex items-center gap-2 text-sm font-semibold text-[#F59E0B] hover:text-[#FBBF24]"
+                className="self-start inline-flex items-center gap-2 text-sm font-semibold text-[#1D4ED8] hover:text-[#1E40AF]"
               >
                 Explore Campus Archive in Portal
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Animated Frosted Glass Stat Cards */}
+            {/* Animated Stat Cards */}
             <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
               <AnimatedStatCard
                 target={98}
@@ -699,8 +647,8 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             </div>
 
             {/* Meritorious Scholars Spotlight */}
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 overflow-hidden rounded-2xl border border-[#F59E0B]/30 bg-[#334155]/35 p-5 sm:p-6">
-              <div className="lg:col-span-5 overflow-hidden rounded-xl border border-slate-600/40 bg-slate-900">
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 overflow-hidden rounded-2xl border border-blue-200 bg-white p-5 sm:p-6 shadow-sm">
+              <div className="lg:col-span-5 overflow-hidden rounded-xl border border-blue-100 bg-[#F8FBFF]">
                 <div className="aspect-[16/10]">
                   <ResilientImage
                     src={SCHOOL_PHOTOS.meritoriousStudents}
@@ -710,16 +658,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 </div>
               </div>
               <div className="lg:col-span-7 space-y-3">
-                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                   Academic Distinction · মেধাবী শিক্ষার্থী সংবর্ধনা
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC] leading-snug">
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#0F294D] leading-snug">
                   Honoring Our Meritorious Scholars
                 </h3>
-                <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+                <p className="text-sm sm:text-base leading-relaxed text-slate-600">
                   Every year Halsa Secondary School celebrates top board examinees and outstanding scholars on stage alongside our Headteacher, faculty, and community elders—inspiring excellence across Science, Humanities, and Business Studies.
                 </p>
-                <div className="pt-1 font-mono text-xs text-slate-400">
+                <div className="pt-1 font-mono text-xs text-[#1E3A8A]">
                   SSC Board Merit · Scholarship Felicitation · Kushtia District
                 </div>
               </div>
@@ -761,7 +709,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               ].map((item) => (
                 <div
                   key={item.title}
-                  className="group overflow-hidden rounded-2xl border border-slate-700/60 bg-[#334155]/30 transition-all hover:border-[#F59E0B]/50"
+                  className="group overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm transition-all hover:border-[#1D4ED8]"
                 >
                   <div className="aspect-[16/10] overflow-hidden">
                     <ResilientImage
@@ -771,10 +719,10 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     />
                   </div>
                   <div className="p-4">
-                    <div className="font-mono text-xs text-[#F59E0B]">
+                    <div className="font-mono text-xs text-[#1D4ED8]">
                       {item.tag}
                     </div>
-                    <h3 className="mt-1 text-base font-semibold text-[#F8FAFC]">
+                    <h3 className="mt-1 text-base font-semibold text-[#0F294D]">
                       {item.title}
                     </h3>
                   </div>
@@ -783,16 +731,16 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             </div>
 
             {/* Teachers' Excursion & Fellowship Gallery (শিক্ষকদের ভ্রমন) */}
-            <div className="mt-14 rounded-2xl border border-slate-700/70 bg-[#1E293B]/60 p-6 sm:p-8">
+            <div className="mt-14 rounded-2xl border border-blue-200 bg-white p-6 sm:p-8 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                     Faculty Retreat · শিক্ষকদের ভ্রমণ
                   </div>
-                  <h3 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+                  <h3 className="mt-2 text-2xl sm:text-3xl font-bold text-[#0F294D]">
                     Teachers&apos; Educational &amp; Cultural Tour
                   </h3>
-                  <p className="mt-2 max-w-2xl text-sm text-slate-300">
+                  <p className="mt-2 max-w-2xl text-sm text-slate-600">
                     শ্রদ্ধেয় শিক্ষকদের একসঙ্গে ভ্রমণ, আনন্দ ভাগাভাগি ও স্মৃতির পাতায় ধরে রাখা সুন্দর মুহূর্ত—সিলেটের চা বাগান, হযরত শাহপরাণ (রঃ) মাজার শরীফ এবং পাহাড়ি নদী প্রাঙ্গণ।
                   </p>
                 </div>
@@ -823,7 +771,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 ].map((tour) => (
                   <div
                     key={tour.title}
-                    className="group overflow-hidden rounded-xl border border-slate-700/60 bg-[#0F172A]/80 transition-all hover:border-[#F59E0B]/50"
+                    className="group overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF] transition-all hover:border-[#1D4ED8]"
                   >
                     <div className="aspect-[4/3] overflow-hidden">
                       <ResilientImage
@@ -833,10 +781,10 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                       />
                     </div>
                     <div className="p-4">
-                      <div className="font-mono text-[11px] text-[#F59E0B]">
+                      <div className="font-mono text-[11px] text-[#1D4ED8]">
                         {tour.tag}
                       </div>
-                      <div className="mt-1 text-sm font-semibold text-[#F8FAFC]">
+                      <div className="mt-1 text-sm font-semibold text-[#0F294D]">
                         {tour.title}
                       </div>
                     </div>
@@ -850,24 +798,24 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 6. Upcoming Events & News (Horizontal Timeline / Card Row) */}
         <section
           id="events"
-          className="border-t border-slate-800/80 bg-[#0B1222] py-20 sm:py-24"
+          className="border-t border-blue-100 bg-white py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
                   Upcoming Events &amp; News
                 </div>
-                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+                <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F294D]">
                   Campus Calendar &amp; Official Dispatches
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPortalOpen(true)}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#F59E0B]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E3A8A] hover:text-[#1D4ED8]"
               >
-                <BookOpen className="h-4 w-4 text-[#F59E0B]" />
+                <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
                 All Notice Circulars
               </button>
             </div>
@@ -876,27 +824,27 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               {timelineItems.map((item) => (
                 <article
                   key={item.id}
-                  className="snap-start shrink-0 w-[85vw] sm:w-[340px] flex flex-col justify-between rounded-2xl border border-slate-600/30 bg-[#334155]/35 backdrop-blur-md p-6 transition-all hover:border-[#F59E0B]/60"
+                  className="snap-start shrink-0 w-[85vw] sm:w-[340px] flex flex-col justify-between rounded-2xl border border-blue-200 bg-[#F8FBFF] p-6 shadow-sm transition-all hover:border-[#1D4ED8] hover:bg-white"
                 >
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-xs text-[#F59E0B] tabular-nums">
+                    <div className="flex items-center gap-2 font-mono text-xs text-[#1D4ED8] tabular-nums">
                       <Calendar className="h-3.5 w-3.5" />
                       <span>{item.date}</span>
                       <span>·</span>
-                      <span className="truncate text-slate-300">
+                      <span className="truncate text-slate-600">
                         {item.category}
                       </span>
                     </div>
-                    <h3 className="mt-3 text-lg font-bold text-[#F8FAFC] leading-snug">
+                    <h3 className="mt-3 text-lg font-bold text-[#0F294D] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300 line-clamp-3">
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
                       {item.summary}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-600/30 pt-4">
-                    <span className="font-mono text-[11px] text-slate-400 truncate max-w-[180px]">
+                  <div className="mt-6 flex items-center justify-between border-t border-blue-100 pt-4">
+                    <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
                       {item.venue}
                     </span>
                     <button
@@ -908,7 +856,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                           setActiveTimelineItem(item);
                         }
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#F59E0B] hover:text-[#FBBF24]"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:text-[#1E40AF]"
                     >
                       Read More
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -920,137 +868,71 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
           </div>
         </section>
 
-        {/* 7. Admissions Call-to-Action & Inquiry Form */}
+        {/* 7. Online Admission Form & Instructions */}
         <section
           id="admissions"
-          className="border-t border-slate-800/80 bg-[#0F172A] py-20 sm:py-24"
+          className="border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 rounded-3xl border border-slate-600/35 bg-[#334155]/35 backdrop-blur-md p-8 sm:p-12">
-              <div className="lg:col-span-6 flex flex-col justify-between">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-3xl bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#1E40AF] p-6 sm:p-10 text-white shadow-xl">
+              <div className="lg:col-span-4 flex flex-col justify-between space-y-6">
                 <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#F59E0B]">
-                    Admissions 2027 Session
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#BFDBFE]">
+                    Admissions 2027 Session · ভর্তি চলছে
                   </div>
-                  <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+                  <h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Begin Your Journey at Halsa Secondary School
                   </h2>
-                  <p className="mt-4 text-base leading-relaxed text-slate-300">
-                    We welcome curious and motivated students for Grades VI through IX across Science, Humanities, and Business Studies. Submit a quick inquiry and our Admissions Desk will guide your family through campus visits and registration.
+                  <p className="mt-3 text-sm leading-relaxed text-blue-100">
+                    ষষ্ঠ থেকে নবম শ্রেণিতে (বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা) অনলাইন ভর্তি ফরম পূরণ করুন। ফরম জমা দেওয়ার পর আবেদন নম্বর সংরক্ষণ করুন।
                   </p>
+
+                  <div className="mt-6 rounded-2xl border border-white/20 bg-white/10 p-4 space-y-2.5 text-xs text-blue-50">
+                    <div className="font-bold uppercase tracking-wider text-[#BFDBFE]">
+                      ভর্তির জন্য প্রয়োজনীয় কাগজপত্র:
+                    </div>
+                    <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
+                      <li>শিক্ষার্থীর ২ কপি পাসপোর্ট সাইজের রঙিন ছবি</li>
+                      <li>অনলাইন জন্ম নিবন্ধন সনদের ফটোকপি</li>
+                      <li>পূর্ববর্তী শ্রেণির বার্ষিক পরীক্ষার নম্বরপত্র / প্রত্যয়নপত্র</li>
+                      <li>ছাড়পত্র / টিসি (প্রযোজ্য ক্ষেত্রে)</li>
+                      <li>পিতা-মাতার জাতীয় পরিচয়পত্রের ফটোকপি</li>
+                    </ul>
+                  </div>
                 </div>
 
-                <div className="mt-8 space-y-3 border-t border-slate-600/35 pt-6 text-sm text-slate-300">
+                <div className="space-y-3 border-t border-white/20 pt-5 text-sm text-blue-100">
                   <div className="flex items-center gap-3">
-                    <MapPin className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                    <MapPin className="h-4 w-4 text-[#93C5FD] shrink-0" />
                     <span>{schoolInfo.addressEn}</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Phone className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                    <span className="font-mono">{schoolInfo.phone}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Mail className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                    <span className="font-mono">{schoolInfo.email}</span>
-                  </div>
+                  {schoolInfo.phone && (
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-[#93C5FD] shrink-0" />
+                      <a
+                        href={`tel:${schoolInfo.phone.replace(/[^+\d]/g, '')}`}
+                        className="font-mono hover:text-white underline-offset-4 hover:underline"
+                      >
+                        {schoolInfo.phone}
+                      </a>
+                    </div>
+                  )}
+                  {schoolInfo.email && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 text-[#93C5FD] shrink-0" />
+                      <a
+                        href={`mailto:${schoolInfo.email.trim()}`}
+                        className="font-mono break-all hover:text-white underline-offset-4 hover:underline"
+                      >
+                        {schoolInfo.email}
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="lg:col-span-6">
-                <form
-                  onSubmit={handleAdmissionsSubmit}
-                  className="rounded-2xl border border-slate-600/40 bg-[#0F172A]/90 p-6 sm:p-8 space-y-5"
-                >
-                  <h3 className="text-xl font-bold text-[#F8FAFC]">
-                    Admissions Inquiry Form
-                  </h3>
-
-                  <div>
-                    <label
-                      htmlFor="adm-student-name"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
-                    >
-                      Student Name
-                    </label>
-                    <input
-                      id="adm-student-name"
-                      type="text"
-                      required
-                      value={studentName}
-                      onChange={(e) => setStudentName(e.target.value)}
-                      placeholder="e.g. Tanvir Hasan"
-                      className="mt-2 w-full rounded-xl border border-slate-600/60 bg-[#1E293B] px-4 py-3 text-sm text-[#F8FAFC] placeholder-slate-400 focus:border-[#F59E0B] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="adm-parent-email"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
-                    >
-                      Parent Email
-                    </label>
-                    <input
-                      id="adm-parent-email"
-                      type="email"
-                      required
-                      value={parentEmail}
-                      onChange={(e) => setParentEmail(e.target.value)}
-                      placeholder="parent@example.com"
-                      className="mt-2 w-full rounded-xl border border-slate-600/60 bg-[#1E293B] px-4 py-3 text-sm text-[#F8FAFC] placeholder-slate-400 focus:border-[#F59E0B] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="adm-grade-level"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
-                    >
-                      Grade Level
-                    </label>
-                    <select
-                      id="adm-grade-level"
-                      value={gradeLevel}
-                      onChange={(e) => setGradeLevel(e.target.value)}
-                      className="mt-2 w-full rounded-xl border border-slate-600/60 bg-[#1E293B] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
-                    >
-                      <option value="Grade VI">Grade VI</option>
-                      <option value="Grade VII">Grade VII</option>
-                      <option value="Grade VIII">Grade VIII</option>
-                      <option value="Grade IX — Science">Grade IX — Science</option>
-                      <option value="Grade IX — Humanities">
-                        Grade IX — Humanities
-                      </option>
-                      <option value="Grade IX — Business Studies">
-                        Grade IX — Business Studies
-                      </option>
-                    </select>
-                  </div>
-
-                  {submitStatus && (
-                    <div
-                      className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
-                        submitStatus.type === 'success'
-                          ? 'border-emerald-500/40 bg-emerald-950/50 text-emerald-200'
-                          : 'border-rose-500/40 bg-rose-950/50 text-rose-200'
-                      }`}
-                    >
-                      {submitStatus.type === 'success' && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
-                      )}
-                      <span>{submitStatus.text}</span>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-6 py-3.5 text-sm font-bold text-[#0F172A] transition-all hover:bg-[#FBBF24] disabled:opacity-60"
-                  >
-                    {submitting ? 'Submitting Inquiry...' : 'Submit Admissions Inquiry'}
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </form>
+              <div className="lg:col-span-8">
+                <AdmissionFormCard />
               </div>
             </div>
           </div>
@@ -1060,7 +942,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
       {/* Footer & Contact Info */}
       <footer
         id="contact"
-        className="border-t border-slate-800 bg-[#090E1A] text-slate-300"
+        className="border-t border-blue-900 bg-[#0F294D] text-blue-100"
       >
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
@@ -1069,24 +951,24 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 <img
                   src={resolvedLogoUrl || schoolInfo.logoUrl}
                   alt="Halsa Secondary School Logo"
-                  className="h-11 w-11 rounded-full object-cover ring-1 ring-[#F59E0B]/60"
+                  className="h-11 w-11 rounded-full object-cover ring-2 ring-[#93C5FD]/50"
                 />
                 <div>
-                  <div className="text-base font-bold text-[#F8FAFC]">
+                  <div className="text-base font-bold text-white">
                     {schoolInfo.schoolNameEn}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-blue-200">
                     {schoolInfo.schoolNameBn} · Est. {schoolInfo.establishedYear}
                   </div>
                 </div>
               </div>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-blue-200">
                 {schoolInfo.mottoEn}. Dedicated to disciplined learning, scientific discovery, and community service in Kushtia.
               </p>
             </div>
 
             <div className="md:col-span-3 space-y-2 text-sm">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#F59E0B]">
+              <div className="font-mono text-xs uppercase tracking-wider text-[#93C5FD]">
                 Explore
               </div>
               {NAV_LINKS.map((link) => (
@@ -1097,7 +979,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                     e.preventDefault();
                     scrollToSection(link.href);
                   }}
-                  className="block text-slate-300 hover:text-[#F59E0B]"
+                  className="block text-blue-100 hover:text-white"
                 >
                   {link.label}
                 </a>
@@ -1105,21 +987,37 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             </div>
 
             <div className="md:col-span-4 space-y-2.5 text-sm">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#F59E0B]">
+              <div className="font-mono text-xs uppercase tracking-wider text-[#93C5FD]">
                 Campus Office
               </div>
-              <p className="text-slate-300">{schoolInfo.addressEn}</p>
-              <p className="font-mono text-xs text-slate-400">
+              <p className="text-blue-100">{schoolInfo.addressEn}</p>
+              <p className="font-mono text-xs text-blue-200">
                 {schoolInfo.officeHoursEn}
               </p>
-              <p className="font-mono text-xs text-slate-300">
-                {schoolInfo.phone} · {schoolInfo.email}
+              <p className="font-mono text-xs text-blue-100 flex flex-wrap items-center gap-x-2 gap-y-1">
+                {schoolInfo.phone && (
+                  <a
+                    href={`tel:${schoolInfo.phone.replace(/[^+\d]/g, '')}`}
+                    className="hover:text-white hover:underline"
+                  >
+                    {schoolInfo.phone}
+                  </a>
+                )}
+                {schoolInfo.phone && schoolInfo.email && <span>·</span>}
+                {schoolInfo.email && (
+                  <a
+                    href={`mailto:${schoolInfo.email.trim()}`}
+                    className="break-all hover:text-white hover:underline"
+                  >
+                    {schoolInfo.email}
+                  </a>
+                )}
               </p>
               <div className="pt-2">
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-[#F59E0B]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-200 hover:text-white"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Administrator Console
@@ -1128,7 +1026,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-10 border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
+          <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-blue-200/80">
             <span>
               © {new Date().getFullYear()} {schoolInfo.schoolNameEn}. All rights reserved.
             </span>
@@ -1156,17 +1054,17 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
 
       {activeTimelineItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F294D]/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveTimelineItem(null)}
         >
           <div
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-600/40 bg-[#0F172A] text-[#F8FAFC] shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-blue-200 bg-white text-[#0F294D] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {activeTimelineItem.imageUrl && (
-              <div className="aspect-[16/9] bg-slate-900">
+              <div className="aspect-[16/9] bg-[#EFF6FF]">
                 <ResilientImage
                   src={activeTimelineItem.imageUrl}
                   alt={activeTimelineItem.title}
@@ -1176,25 +1074,25 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             )}
             <div className="p-6">
               <div className="flex items-center justify-between gap-4">
-                <div className="font-mono text-xs text-[#F59E0B]">
+                <div className="font-mono text-xs text-[#1D4ED8]">
                   {activeTimelineItem.date} · {activeTimelineItem.category}
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTimelineItem(null)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                  className="rounded-lg p-1.5 text-[#1E3A8A] hover:bg-blue-100 hover:text-[#0F294D]"
                   aria-label="Close event details"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <h3 className="mt-2 text-2xl font-bold text-[#F8FAFC]">
+              <h3 className="mt-2 text-2xl font-bold text-[#0F294D]">
                 {activeTimelineItem.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 {activeTimelineItem.summary}
               </p>
-              <div className="mt-5 border-t border-slate-800 pt-4 font-mono text-xs text-slate-400">
+              <div className="mt-5 border-t border-blue-100 pt-4 font-mono text-xs text-slate-500">
                 Location: {activeTimelineItem.venue}
               </div>
             </div>
@@ -1206,6 +1104,12 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         schoolNameBn={schoolInfo.schoolNameBn}
         schoolNameEn={schoolInfo.schoolNameEn}
         establishedYear={schoolInfo.establishedYear}
+      />
+      <FloatingQuranHadithBanner
+        suppressed={tourOpen || portalOpen || Boolean(activeTimelineItem)}
+      />
+      <FallingStationeryEffect
+        suppressed={tourOpen || portalOpen || Boolean(activeTimelineItem)}
       />
     </div>
   );

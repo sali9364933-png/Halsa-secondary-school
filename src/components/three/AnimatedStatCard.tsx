@@ -59,14 +59,14 @@ export const AnimatedStatCard: React.FC<AnimatedStatCardProps> = ({
   return (
     <div
       ref={ref}
-      className="group rounded-2xl border border-slate-400/20 bg-[#334155]/40 backdrop-blur-md p-7 transition-all duration-300 hover:border-[#F59E0B]/55 hover:-translate-y-1 hover:shadow-[0_20px_44px_-16px_rgba(245,158,11,0.22)]"
+      className="group rounded-2xl border border-blue-200 bg-white p-7 shadow-sm transition-all duration-300 hover:border-[#1D4ED8] hover:-translate-y-1 hover:shadow-[0_20px_44px_-16px_rgba(29,78,216,0.22)]"
     >
-      <div className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight text-[#F59E0B] tabular-nums">
+      <div className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight text-[#1D4ED8] tabular-nums">
         {value}
         <span>{suffix}</span>
       </div>
-      <div className="mt-3 text-lg font-semibold text-[#F8FAFC]">{label}</div>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{sublabel}</p>
+      <div className="mt-3 text-lg font-semibold text-[#0F294D]">{label}</div>
+      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{sublabel}</p>
     </div>
   );
 };

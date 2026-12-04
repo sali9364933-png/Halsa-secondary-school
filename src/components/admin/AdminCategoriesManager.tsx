@@ -143,7 +143,7 @@ export const AdminCategoriesManager: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#111111]">
+          <h2 className="text-xl font-bold text-[#0F294D]">
             {t.admin.categoriesTab}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
@@ -155,14 +155,14 @@ export const AdminCategoriesManager: React.FC = () => {
         <button
           type="button"
           onClick={openCreate}
-          className="px-4 py-2.5 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.admin.createNew}</span>
         </button>
       </div>
 
-      <div className="inline-flex gap-1 p-1 bg-[#F2ECEB] border border-[#E5DCDC]">
+      <div className="inline-flex gap-1 p-1 bg-[#F2ECEB] border border-[#DBEAFE]">
         {(['all', 'notice', 'activity', 'gallery'] as const).map((sc) => (
           <button
             key={sc}
@@ -170,7 +170,7 @@ export const AdminCategoriesManager: React.FC = () => {
             onClick={() => setScopeFilter(sc)}
             className={`px-3.5 py-1.5 text-xs font-semibold capitalize cursor-pointer ${
               scopeFilter === sc
-                ? 'bg-[#6B0F1A] text-white'
+                ? 'bg-[#1D4ED8] text-white'
                 : 'text-neutral-700'
             }`}
           >
@@ -179,24 +179,24 @@ export const AdminCategoriesManager: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-white border border-[#E5DCDC] overflow-x-auto">
+      <div className="bg-white border border-[#DBEAFE] overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#E5DCDC] bg-[#FAF8F7] text-xs font-mono text-neutral-600">
+            <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
               <th className="py-3 px-4">English Name</th>
               <th className="py-3 px-4">Bengali Name</th>
               <th className="py-3 px-4">Scope</th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EFE8E8]">
+          <tbody className="divide-y divide-[#EFF6FF]">
             {filtered.map((c) => (
-              <tr key={c.id} className="hover:bg-[#FAF8F7]">
-                <td className="py-3 px-4 font-semibold text-[#111111]">
+              <tr key={c.id} className="hover:bg-[#F8FBFF]">
+                <td className="py-3 px-4 font-semibold text-[#0F294D]">
                   {c.nameEn}
                 </td>
                 <td className="py-3 px-4 text-neutral-700">{c.nameBn}</td>
-                <td className="py-3 px-4 text-xs font-mono uppercase text-[#6B0F1A]">
+                <td className="py-3 px-4 text-xs font-mono uppercase text-[#1D4ED8]">
                   {c.scope}
                 </td>
                 <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -204,7 +204,7 @@ export const AdminCategoriesManager: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEdit(c)}
-                      className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] cursor-pointer"
+                      className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -214,7 +214,7 @@ export const AdminCategoriesManager: React.FC = () => {
                         setDeleteError(null);
                         setDeleteTarget(c);
                       }}
-                      className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                      className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -232,10 +232,10 @@ export const AdminCategoriesManager: React.FC = () => {
           onClick={() => setFormOpen(false)}
         >
           <div
-            className="bg-white max-w-md w-full border border-[#E5DCDC]"
+            className="bg-white max-w-md w-full border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#111111] text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-[#0F294D] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-bold text-base">
                 {editing ? 'Edit Category' : 'Add Category'}
               </h3>
@@ -260,7 +260,7 @@ export const AdminCategoriesManager: React.FC = () => {
                 <select
                   value={scope}
                   onChange={(e) => setScope(e.target.value as CategoryScope)}
-                  className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+                  className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                 >
                   <option value="notice">Notice Board</option>
                   <option value="activity">School Activities</option>
@@ -277,7 +277,7 @@ export const AdminCategoriesManager: React.FC = () => {
                   maxLength={80}
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                  className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                 />
               </div>
               <div>
@@ -290,21 +290,21 @@ export const AdminCategoriesManager: React.FC = () => {
                   maxLength={80}
                   value={nameBn}
                   onChange={(e) => setNameBn(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                  className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                 />
               </div>
-              <div className="pt-3 border-t border-[#E5DCDC] flex justify-end gap-3">
+              <div className="pt-3 border-t border-[#DBEAFE] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] cursor-pointer"
                 >
                   {t.admin.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 text-xs font-semibold bg-[#6B0F1A] text-white cursor-pointer"
+                  className="px-5 py-2 text-xs font-semibold bg-[#1D4ED8] text-white cursor-pointer"
                 >
                   {saving ? 'Saving...' : t.admin.save}
                 </button>

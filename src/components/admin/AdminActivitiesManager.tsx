@@ -252,7 +252,7 @@ export const AdminActivitiesManager: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#111111]">
+          <h2 className="text-xl font-bold text-[#0F294D]">
             {t.admin.activitiesTab}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
@@ -264,7 +264,7 @@ export const AdminActivitiesManager: React.FC = () => {
         <button
           type="button"
           onClick={openCreate}
-          className="px-4 py-2.5 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.admin.createNew}</span>
@@ -272,13 +272,13 @@ export const AdminActivitiesManager: React.FC = () => {
       </div>
 
       {/* Section Filter */}
-      <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#E5DCDC]">
+      <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#DBEAFE]">
         <button
           type="button"
           onClick={() => setSectionFilter('all')}
           className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
             sectionFilter === 'all'
-              ? 'bg-[#6B0F1A] text-white'
+              ? 'bg-[#1D4ED8] text-white'
               : 'text-neutral-700'
           }`}
         >
@@ -291,7 +291,7 @@ export const AdminActivitiesManager: React.FC = () => {
             onClick={() => setSectionFilter(sec)}
             className={`px-3 py-1.5 text-xs font-semibold cursor-pointer ${
               sectionFilter === sec
-                ? 'bg-[#6B0F1A] text-white'
+                ? 'bg-[#1D4ED8] text-white'
                 : 'text-neutral-700'
             }`}
           >
@@ -307,10 +307,10 @@ export const AdminActivitiesManager: React.FC = () => {
       )}
 
       {/* Table */}
-      <div className="bg-white border border-[#E5DCDC] overflow-x-auto">
+      <div className="bg-white border border-[#DBEAFE] overflow-x-auto">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
-            <tr className="border-b border-[#E5DCDC] bg-[#FAF8F7] text-xs font-mono text-neutral-600">
+            <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
               <th className="py-3 px-4">Title</th>
               <th className="py-3 px-4">Section</th>
               <th className="py-3 px-4">Category</th>
@@ -318,7 +318,7 @@ export const AdminActivitiesManager: React.FC = () => {
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EFE8E8]">
+          <tbody className="divide-y divide-[#EFF6FF]">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-neutral-500">
@@ -327,16 +327,16 @@ export const AdminActivitiesManager: React.FC = () => {
               </tr>
             ) : (
               filtered.map((item) => (
-                <tr key={item.id} className="hover:bg-[#FAF8F7]">
+                <tr key={item.id} className="hover:bg-[#F8FBFF]">
                   <td className="py-3.5 px-4 max-w-sm">
-                    <div className="font-semibold text-[#111111] line-clamp-1">
+                    <div className="font-semibold text-[#0F294D] line-clamp-1">
                       {pickText(lang, item.titleEn, item.titleBn)}
                     </div>
                     <div className="text-xs font-mono text-neutral-500">
                       {item.activityDate || item.timeSlot || ''}
                     </div>
                   </td>
-                  <td className="py-3.5 px-4 text-xs text-[#6B0F1A] font-medium whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-xs text-[#1D4ED8] font-medium whitespace-nowrap">
                     {t.activities.sections[item.section]}
                   </td>
                   <td className="py-3.5 px-4 text-xs text-neutral-600 whitespace-nowrap">
@@ -358,7 +358,7 @@ export const AdminActivitiesManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => togglePublish(item)}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         {item.isPublished ? (
                           <EyeOff className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export const AdminActivitiesManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] text-neutral-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] text-neutral-700 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -379,7 +379,7 @@ export const AdminActivitiesManager: React.FC = () => {
                           setDeleteError(null);
                           setDeleteTarget(item);
                         }}
-                        className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                        className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -399,10 +399,10 @@ export const AdminActivitiesManager: React.FC = () => {
           onClick={() => !saving && setFormOpen(false)}
         >
           <div
-            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#E5DCDC]"
+            className="bg-white max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 bg-[#111111] text-white px-6 py-4 flex items-center justify-between">
+            <div className="sticky top-0 bg-[#0F294D] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-bold text-base">
                 {editing ? 'Edit Activity / Program' : 'Create Activity / Program'}
               </h3>
@@ -432,7 +432,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     onChange={(e) =>
                       setSection(e.target.value as ActivitySection)
                     }
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
                     {SECTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -448,7 +448,7 @@ export const AdminActivitiesManager: React.FC = () => {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
                     {activityCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
@@ -470,7 +470,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleEn}
                     onChange={(e) => setTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -482,7 +482,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.titleMax}
                     value={titleBn}
                     onChange={(e) => setTitleBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -498,7 +498,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.descriptionMax}
                     value={descriptionEn}
                     onChange={(e) => setDescriptionEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -510,7 +510,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={FIELD_LIMITS.descriptionMax}
                     value={descriptionBn}
                     onChange={(e) => setDescriptionBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -524,7 +524,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     type="date"
                     value={activityDate}
                     onChange={(e) => setActivityDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
                   />
                 </div>
                 <div>
@@ -537,7 +537,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={80}
                     value={timeSlot}
                     onChange={(e) => setTimeSlot(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -553,7 +553,7 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={80}
                     value={badgeTextEn}
                     onChange={(e) => setBadgeTextEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -565,17 +565,17 @@ export const AdminActivitiesManager: React.FC = () => {
                     maxLength={80}
                     value={badgeTextBn}
                     onChange={(e) => setBadgeTextBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
 
-              <div className="bg-[#FAF8F7] border border-[#E5DCDC] p-4 space-y-3">
+              <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold">
                     Cover Image (Firebase Storage or URL)
                   </label>
-                  <label className="px-3 py-1.5 bg-[#111111] hover:bg-[#6B0F1A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-3 py-1.5 bg-[#0F294D] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload Image</span>
                     <input
@@ -589,7 +589,7 @@ export const AdminActivitiesManager: React.FC = () => {
                 {uploadPct !== null && (
                   <div className="w-full bg-neutral-200 h-2">
                     <div
-                      className="bg-[#6B0F1A] h-2"
+                      className="bg-[#1D4ED8] h-2"
                       style={{ width: `${uploadPct}%` }}
                     />
                   </div>
@@ -599,14 +599,14 @@ export const AdminActivitiesManager: React.FC = () => {
                   placeholder="Image URL"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                 />
                 <input
                   type="url"
                   placeholder="Optional Video Link (YouTube / Vimeo URL)"
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-3 py-2 bg-white border border-[#DBEAFE] text-xs"
                 />
               </div>
 
@@ -615,23 +615,23 @@ export const AdminActivitiesManager: React.FC = () => {
                   type="checkbox"
                   checked={isPublished}
                   onChange={(e) => setIsPublished(e.target.checked)}
-                  className="accent-[#6B0F1A]"
+                  className="accent-[#1D4ED8]"
                 />
                 <span>Publish on Public Website</span>
               </label>
 
-              <div className="pt-4 border-t border-[#E5DCDC] flex justify-end gap-3">
+              <div className="pt-4 border-t border-[#DBEAFE] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] cursor-pointer"
                 >
                   {t.admin.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadPct !== null}
-                  className="px-5 py-2 text-xs font-semibold bg-[#6B0F1A] hover:bg-[#4A0404] disabled:opacity-60 text-white cursor-pointer"
+                  className="px-5 py-2 text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white cursor-pointer"
                 >
                   {saving ? 'Saving...' : t.admin.save}
                 </button>

@@ -53,12 +53,12 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
 
   return (
     <div className="max-w-[1280px] mx-auto px-6 py-12 lg:py-16 space-y-10">
-      <div className="border-b border-[#E5DCDC] pb-8 space-y-6">
+      <div className="border-b border-[#DBEAFE] pb-8 space-y-6">
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+          <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
             {t.home.recentActivitiesKicker}
           </p>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#111111] mt-1">
+          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#0F294D] mt-1">
             {t.activities.title}
           </h1>
           <p className="text-base text-neutral-600 mt-3 max-w-2xl">
@@ -67,14 +67,14 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
         </div>
 
         {/* Segmented Filter Tabs */}
-        <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#E5DCDC]">
+        <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#DBEAFE]">
           <button
             type="button"
             onClick={() => setActiveSection('all')}
             className={`px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               activeSection === 'all'
-                ? 'bg-[#6B0F1A] text-white'
-                : 'text-neutral-700 hover:text-[#111111]'
+                ? 'bg-[#1D4ED8] text-white'
+                : 'text-neutral-700 hover:text-[#0F294D]'
             }`}
           >
             {t.activities.allSections}
@@ -86,8 +86,8 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
               onClick={() => setActiveSection(sec)}
               className={`px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 activeSection === sec
-                  ? 'bg-[#6B0F1A] text-white'
-                  : 'text-neutral-700 hover:text-[#111111]'
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-neutral-700 hover:text-[#0F294D]'
               }`}
             >
               {t.activities.sections[sec]}
@@ -97,7 +97,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#E5DCDC] p-12 text-center text-neutral-500">
+        <div className="bg-white border border-[#DBEAFE] p-12 text-center text-neutral-500">
           {t.activities.empty}
         </div>
       ) : (
@@ -106,7 +106,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
             <article
               key={item.id}
               onClick={() => setSelectedActivity(item)}
-              className="bg-white border border-[#E5DCDC] overflow-hidden flex flex-col hover:border-[#6B0F1A] transition-colors cursor-pointer group"
+              className="bg-white border border-[#DBEAFE] overflow-hidden flex flex-col hover:border-[#1D4ED8] transition-colors cursor-pointer group"
             >
               {item.imageUrl ? (
                 <div className="aspect-[4/3] bg-[#F2ECEB] overflow-hidden">
@@ -117,8 +117,8 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                   />
                 </div>
               ) : (
-                <div className="bg-[#111111] text-white px-6 py-5 flex items-center justify-between border-b border-white/10">
-                  <span className="text-xs font-mono uppercase tracking-widest text-[#E4A5AE]">
+                <div className="bg-[#0F294D] text-white px-6 py-5 flex items-center justify-between border-b border-white/10">
+                  <span className="text-xs font-mono uppercase tracking-widest text-[#93C5FD]">
                     {t.activities.sections[item.section]}
                   </span>
                   {item.timeSlot && (
@@ -133,7 +133,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500">
-                    <span className="text-[#6B0F1A] font-semibold">
+                    <span className="text-[#1D4ED8] font-semibold">
                       {t.activities.sections[item.section]}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -145,7 +145,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                       </>
                     )}
                   </div>
-                  <h2 className="text-lg font-bold text-[#111111] group-hover:text-[#6B0F1A] transition-colors">
+                  <h2 className="text-lg font-bold text-[#0F294D] group-hover:text-[#1D4ED8] transition-colors">
                     {pickText(lang, item.titleEn, item.titleBn)}
                   </h2>
                   <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
@@ -154,12 +154,12 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                 </div>
 
                 {(item.badgeTextEn || item.videoUrl) && (
-                  <div className="pt-3 border-t border-[#EFE8E8] flex items-center justify-between text-xs text-neutral-600">
+                  <div className="pt-3 border-t border-[#EFF6FF] flex items-center justify-between text-xs text-neutral-600">
                     <span>
                       {pickText(lang, item.badgeTextEn, item.badgeTextBn)}
                     </span>
                     {item.videoUrl && isSafeHttpUrl(item.videoUrl) && (
-                      <span className="inline-flex items-center gap-1 text-[#6B0F1A] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#1D4ED8] font-semibold">
                         <PlayCircle className="w-4 h-4" />
                         {t.activities.watchVideo}
                       </span>
@@ -179,18 +179,18 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
           onClick={() => setSelectedActivity(null)}
         >
           <div
-            className="bg-white max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#E5DCDC]"
+            className="bg-white max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 bg-white border-b border-[#E5DCDC] px-6 py-4 flex items-center justify-between gap-4">
-              <div className="text-xs font-mono text-[#6B0F1A] font-semibold">
+            <div className="sticky top-0 bg-white border-b border-[#DBEAFE] px-6 py-4 flex items-center justify-between gap-4">
+              <div className="text-xs font-mono text-[#1D4ED8] font-semibold">
                 {t.activities.sections[selectedActivity.section]} ·{' '}
                 {selectedActivity.category}
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedActivity(null)}
-                className="p-1.5 text-neutral-600 hover:text-[#111111] cursor-pointer"
+                className="p-1.5 text-neutral-600 hover:text-[#0F294D] cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -212,7 +212,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                 </div>
               )}
 
-              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#111111]">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F294D]">
                 {pickText(
                   lang,
                   selectedActivity.titleEn,
@@ -239,7 +239,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
 
               {selectedActivity.videoUrl &&
                 isSafeHttpUrl(selectedActivity.videoUrl) && (
-                  <div className="pt-4 border-t border-[#E5DCDC] space-y-3">
+                  <div className="pt-4 border-t border-[#DBEAFE] space-y-3">
                     {getEmbedVideoUrl(selectedActivity.videoUrl) ? (
                       <div className="aspect-video bg-black">
                         <iframe
@@ -254,7 +254,7 @@ export const ActivitiesPage: React.FC<ActivitiesPageProps> = ({
                         href={selectedActivity.videoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#6B0F1A] text-white text-sm font-semibold hover:bg-[#4A0404]"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF]"
                       >
                         <ExternalLink className="w-4 h-4" />
                         <span>{t.activities.watchVideo}</span>

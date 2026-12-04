@@ -305,7 +305,7 @@ export const AdminGalleryManager: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-bold text-[#111111]">
+        <h2 className="text-xl font-bold text-[#0F294D]">
           {t.admin.galleryTab}
         </h2>
         <p className="text-xs text-neutral-500 mt-0.5">
@@ -327,12 +327,12 @@ export const AdminGalleryManager: React.FC = () => {
       )}
 
       {/* Multi-Image Upload Panel */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8E8] pb-4">
-          <h3 className="text-base font-bold text-[#111111]">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFF6FF] pb-4">
+          <h3 className="text-base font-bold text-[#0F294D]">
             Multi-Image Batch Uploader
           </h3>
-          <label className="px-4 py-2 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+          <label className="px-4 py-2 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
             <Upload className="w-4 h-4" />
             <span>Select Multiple Images</span>
             <input
@@ -353,7 +353,7 @@ export const AdminGalleryManager: React.FC = () => {
             <select
               value={batchCategory}
               onChange={(e) => setBatchCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
             >
               {galleryCategories.map((c) => (
                 <option key={c.id} value={c.nameEn}>
@@ -370,7 +370,7 @@ export const AdminGalleryManager: React.FC = () => {
               type="date"
               value={batchDate}
               onChange={(e) => setBatchDate(e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
           <div>
@@ -382,7 +382,7 @@ export const AdminGalleryManager: React.FC = () => {
               placeholder="https://youtube.com/..."
               value={batchVideoUrl}
               onChange={(e) => setBatchVideoUrl(e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
             />
           </div>
         </div>
@@ -393,14 +393,14 @@ export const AdminGalleryManager: React.FC = () => {
             placeholder="Shared Description (English, optional)"
             value={batchDescEn}
             onChange={(e) => setBatchDescEn(e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <input
             type="text"
             placeholder="বর্ণনা (বাংলা, ঐচ্ছিক)"
             value={batchDescBn}
             onChange={(e) => setBatchDescBn(e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
         </div>
 
@@ -411,7 +411,7 @@ export const AdminGalleryManager: React.FC = () => {
               {queue.map((q, idx) => (
                 <div
                   key={`${q.file.name}-${idx}`}
-                  className="border border-[#E5DCDC] bg-[#FAF8F7] p-3 space-y-2"
+                  className="border border-[#DBEAFE] bg-[#F8FBFF] p-3 space-y-2"
                 >
                   <div className="relative aspect-[4/3] bg-black/5 overflow-hidden">
                     <img
@@ -423,7 +423,7 @@ export const AdminGalleryManager: React.FC = () => {
                       type="button"
                       disabled={uploadingBatch}
                       onClick={() => removeQueueItem(idx)}
-                      className="absolute top-2 right-2 p-1 bg-black/75 text-white hover:bg-[#6B0F1A] cursor-pointer"
+                      className="absolute top-2 right-2 p-1 bg-black/75 text-white hover:bg-[#1D4ED8] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -439,7 +439,7 @@ export const AdminGalleryManager: React.FC = () => {
                         )
                       )
                     }
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                   />
                   <input
                     type="text"
@@ -452,12 +452,12 @@ export const AdminGalleryManager: React.FC = () => {
                         )
                       )
                     }
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                   />
                   {q.status === 'uploading' && (
                     <div className="w-full bg-neutral-200 h-1.5">
                       <div
-                        className="bg-[#6B0F1A] h-1.5"
+                        className="bg-[#1D4ED8] h-1.5"
                         style={{ width: `${q.progress}%` }}
                       />
                     </div>
@@ -474,7 +474,7 @@ export const AdminGalleryManager: React.FC = () => {
                 type="button"
                 disabled={uploadingBatch}
                 onClick={uploadBatch}
-                className="px-5 py-2.5 bg-[#111111] hover:bg-[#6B0F1A] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 bg-[#0F294D] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
               >
                 {uploadingBatch
                   ? 'Uploading & Publishing...'
@@ -490,7 +490,7 @@ export const AdminGalleryManager: React.FC = () => {
         {gallery.map((item) => (
           <div
             key={item.id}
-            className="bg-white border border-[#E5DCDC] overflow-hidden flex flex-col"
+            className="bg-white border border-[#DBEAFE] overflow-hidden flex flex-col"
           >
             <div className="relative aspect-[4/3] bg-[#F2ECEB]">
               <ResilientImage
@@ -500,7 +500,7 @@ export const AdminGalleryManager: React.FC = () => {
               />
               {item.videoUrl && (
                 <span className="absolute top-2.5 right-2.5 bg-black/80 text-white px-2 py-0.5 text-[11px] font-mono inline-flex items-center gap-1">
-                  <PlayCircle className="w-3 h-3 text-[#E4A5AE]" />
+                  <PlayCircle className="w-3 h-3 text-[#93C5FD]" />
                   VIDEO
                 </span>
               )}
@@ -511,12 +511,12 @@ export const AdminGalleryManager: React.FC = () => {
                   <span>{item.category}</span>
                   <span className="tabular-nums">{item.eventDate}</span>
                 </div>
-                <h4 className="font-bold text-sm text-[#111111] mt-1 line-clamp-1">
+                <h4 className="font-bold text-sm text-[#0F294D] mt-1 line-clamp-1">
                   {pickText(lang, item.titleEn, item.titleBn)}
                 </h4>
               </div>
 
-              <div className="pt-2 border-t border-[#EFE8E8] flex items-center justify-between">
+              <div className="pt-2 border-t border-[#EFF6FF] flex items-center justify-between">
                 <span
                   className={`text-xs font-mono ${
                     item.isPublished
@@ -530,7 +530,7 @@ export const AdminGalleryManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => togglePublish(item)}
-                    className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] cursor-pointer"
+                    className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] cursor-pointer"
                   >
                     {item.isPublished ? (
                       <EyeOff className="w-3.5 h-3.5" />
@@ -541,7 +541,7 @@ export const AdminGalleryManager: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="p-1.5 border border-[#E5DCDC] hover:border-[#6B0F1A] cursor-pointer"
+                    className="p-1.5 border border-[#DBEAFE] hover:border-[#1D4ED8] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -551,7 +551,7 @@ export const AdminGalleryManager: React.FC = () => {
                       setDeleteError(null);
                       setDeleteTarget(item);
                     }}
-                    className="p-1.5 border border-[#E5DCDC] hover:border-red-600 text-red-700 cursor-pointer"
+                    className="p-1.5 border border-[#DBEAFE] hover:border-red-600 text-red-700 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -569,10 +569,10 @@ export const AdminGalleryManager: React.FC = () => {
           onClick={() => !savingEdit && setEditing(null)}
         >
           <div
-            className="bg-white max-w-xl w-full border border-[#E5DCDC]"
+            className="bg-white max-w-xl w-full border border-[#DBEAFE]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#111111] text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-[#0F294D] text-white px-6 py-4 flex items-center justify-between">
               <h3 className="font-bold text-base">Edit Gallery Item</h3>
               <button
                 type="button"
@@ -598,7 +598,7 @@ export const AdminGalleryManager: React.FC = () => {
                     required
                     value={editTitleEn}
                     onChange={(e) => setEditTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
                 <div>
@@ -609,7 +609,7 @@ export const AdminGalleryManager: React.FC = () => {
                     type="text"
                     value={editTitleBn}
                     onChange={(e) => setEditTitleBn(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                   />
                 </div>
               </div>
@@ -622,7 +622,7 @@ export const AdminGalleryManager: React.FC = () => {
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm bg-white"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
                     {galleryCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
@@ -639,7 +639,7 @@ export const AdminGalleryManager: React.FC = () => {
                     type="date"
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+                    className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
                   />
                 </div>
               </div>
@@ -650,14 +650,14 @@ export const AdminGalleryManager: React.FC = () => {
                   placeholder="Description (EN)"
                   value={editDescEn}
                   onChange={(e) => setEditDescEn(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                  className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                 />
                 <textarea
                   rows={2}
                   placeholder="বর্ণনা (বাংলা)"
                   value={editDescBn}
                   onChange={(e) => setEditDescBn(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                  className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
                 />
               </div>
 
@@ -666,7 +666,7 @@ export const AdminGalleryManager: React.FC = () => {
                 placeholder="Optional Video Link (YouTube / Vimeo)"
                 value={editVideoUrl}
                 onChange={(e) => setEditVideoUrl(e.target.value)}
-                className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+                className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
               />
 
               <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
@@ -674,23 +674,23 @@ export const AdminGalleryManager: React.FC = () => {
                   type="checkbox"
                   checked={editPublished}
                   onChange={(e) => setEditPublished(e.target.checked)}
-                  className="accent-[#6B0F1A]"
+                  className="accent-[#1D4ED8]"
                 />
                 <span>Published</span>
               </label>
 
-              <div className="pt-3 border-t border-[#E5DCDC] flex justify-end gap-3">
+              <div className="pt-3 border-t border-[#DBEAFE] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="px-4 py-2 text-xs font-semibold border border-[#E5DCDC] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold border border-[#DBEAFE] cursor-pointer"
                 >
                   {t.admin.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-5 py-2 text-xs font-semibold bg-[#6B0F1A] text-white cursor-pointer"
+                  className="px-5 py-2 text-xs font-semibold bg-[#1D4ED8] text-white cursor-pointer"
                 >
                   {savingEdit ? 'Saving...' : t.admin.save}
                 </button>

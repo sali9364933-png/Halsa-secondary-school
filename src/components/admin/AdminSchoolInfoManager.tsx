@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Save, Trash2, Upload } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Clock, Mail, MapPin, Phone, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useSchool } from '../../context/SchoolContext';
 import { UI_COPY } from '../../i18n/translations';
@@ -19,11 +19,18 @@ import { HistoryMilestone, SchoolInfo } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 import { SchoolCrest } from '../SchoolCrest';
 
+function clampString(val: unknown, maxLen: number): string {
+  return String(val ?? '')
+    .trim()
+    .slice(0, maxLen);
+}
+
 export const AdminSchoolInfoManager: React.FC = () => {
   const { lang, schoolInfo } = useSchool();
   const t = UI_COPY[lang];
 
   const [form, setForm] = useState<SchoolInfo>(schoolInfo);
+  const hasDirtyEditsRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -32,13 +39,16 @@ export const AdminSchoolInfoManager: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    setForm(schoolInfo);
+    if (!hasDirtyEditsRef.current) {
+      setForm(schoolInfo);
+    }
   }, [schoolInfo]);
 
   const updateField = <K extends keyof SchoolInfo>(
     key: K,
     val: SchoolInfo[K]
   ) => {
+    hasDirtyEditsRef.current = true;
     setForm((prev) => ({ ...prev, [key]: val }));
   };
 
@@ -59,7 +69,10 @@ export const AdminSchoolInfoManager: React.FC = () => {
       }
       setFeedback({
         type: 'success',
-        text: 'Image uploaded. Click Save Changes to publish.',
+        text:
+          lang === 'bn'
+            ? 'ছবি আপলোড সম্পন্ন হয়েছে। প্রকাশ করতে "সংরক্ষণ করুন" বাটনে ক্লিক করুন।'
+            : 'Image uploaded. Click Save Changes to publish.',
       });
     } catch (err) {
       setFeedback({
@@ -107,26 +120,103 @@ export const AdminSchoolInfoManager: React.FC = () => {
     if (!auth.currentUser) {
       setFeedback({
         type: 'error',
-        text: 'Please sign in as an authorized administrator first.',
+        text:
+          lang === 'bn'
+            ? 'অনুগ্রহ করে প্রথমে অনুমোদিত অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন।'
+            : 'Please sign in as an authorized administrator first.',
       });
       return;
     }
+
+    const schoolNameEn = clampString(form.schoolNameEn, 160);
+    const schoolNameBn = clampString(form.schoolNameBn, 160);
+    const establishedYear = clampString(form.establishedYear, 10) || '1970';
+    const cleanPhone = clampString(form.phone, 64);
+    const cleanEmail = clampString(form.email, 160);
+
+    if (schoolNameEn.length < 2 || schoolNameBn.length < 2) {
+      setFeedback({
+        type: 'error',
+        text:
+          lang === 'bn'
+            ? 'বিদ্যালয়ের ইংরেজি ও বাংলা নাম কমপক্ষে ২ অক্ষরের হতে হবে।'
+            : 'Both English and Bengali school names must be at least 2 characters.',
+      });
+      return;
+    }
+
+    if (cleanEmail && (!cleanEmail.includes('@') || !cleanEmail.includes('.'))) {
+      setFeedback({
+        type: 'error',
+        text:
+          lang === 'bn'
+            ? 'অনুগ্রহ করে একটি সঠিক ইমেইল এড্রেস লিখুন (যেমন: office@school.edu.bd)।'
+            : 'Please enter a valid email address.',
+      });
+      return;
+    }
+
     setSaving(true);
     setFeedback(null);
 
-    const { updatedAt: _u, ...rest } = form;
+    const milestones: HistoryMilestone[] = (form.historyMilestones || [])
+      .slice(0, 20)
+      .map((m) => ({
+        year: clampString(m.year, 16),
+        titleEn: clampString(m.titleEn, 200),
+        titleBn: clampString(m.titleBn, 200),
+        detailEn: clampString(m.detailEn, 1000),
+        detailBn: clampString(m.detailBn, 1000),
+      }));
+
+    // Build exact payload matching firestore.rules `isValidSchoolInfo`
+    const payload = {
+      schoolNameEn,
+      schoolNameBn,
+      establishedYear: establishedYear.length >= 4 ? establishedYear : '1970',
+      eiin: clampString(form.eiin, 32),
+      mottoEn: clampString(form.mottoEn, 240),
+      mottoBn: clampString(form.mottoBn, 240),
+      logoUrl: clampString(form.logoUrl, 2048),
+      heroImageUrl: clampString(form.heroImageUrl, 2048),
+      heroSubtitleEn: clampString(form.heroSubtitleEn, 400),
+      heroSubtitleBn: clampString(form.heroSubtitleBn, 400),
+      welcomeTitleEn: clampString(form.welcomeTitleEn, 200),
+      welcomeTitleBn: clampString(form.welcomeTitleBn, 200),
+      welcomeMessageEn: clampString(form.welcomeMessageEn, 4000),
+      welcomeMessageBn: clampString(form.welcomeMessageBn, 4000),
+      headteacherNameEn: clampString(form.headteacherNameEn, 140),
+      headteacherNameBn: clampString(form.headteacherNameBn, 140),
+      headteacherTitleEn: clampString(form.headteacherTitleEn, 140),
+      headteacherTitleBn: clampString(form.headteacherTitleBn, 140),
+      headteacherPhotoUrl: clampString(form.headteacherPhotoUrl, 2048),
+      aboutEn: clampString(form.aboutEn, 5000),
+      aboutBn: clampString(form.aboutBn, 5000),
+      historyIntroEn: clampString(form.historyIntroEn, 4000),
+      historyIntroBn: clampString(form.historyIntroBn, 4000),
+      historyMilestones: milestones,
+      addressEn: clampString(form.addressEn, 300),
+      addressBn: clampString(form.addressBn, 300),
+      phone: cleanPhone,
+      email: cleanEmail,
+      officeHoursEn: clampString(form.officeHoursEn, 160),
+      officeHoursBn: clampString(form.officeHoursBn, 160),
+      statsStudents: clampString(form.statsStudents, 24),
+      statsTeachers: clampString(form.statsTeachers, 24),
+      statsPassRate: clampString(form.statsPassRate, 24),
+      statsFoundedYear: clampString(form.statsFoundedYear, 12),
+      updatedAt: serverTimestamp(),
+    };
+
     try {
-      await setDoc(doc(db, 'settings', 'schoolInfo'), {
-        ...rest,
-        historyMilestones: form.historyMilestones.slice(0, 20),
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(doc(db, 'settings', 'schoolInfo'), payload);
+      hasDirtyEditsRef.current = false;
       setFeedback({
         type: 'success',
         text:
           lang === 'bn'
-            ? 'বিদ্যালয়ের তথ্য সফলভাবে সংরক্ষিত হয়েছে।'
-            : 'School profile & branding saved to Firestore.',
+            ? 'মোবাইল নাম্বার, ইমেইল ও বিদ্যালয়ের তথ্য সফলভাবে সংরক্ষিত হয়েছে এবং ওয়েবসাইটে লাইভ হয়েছে।'
+            : 'Contact details (mobile & email) and school profile saved live to the website.',
       });
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'settings/schoolInfo');
@@ -143,22 +233,22 @@ export const AdminSchoolInfoManager: React.FC = () => {
     <form onSubmit={handleSave} className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#111111]">
+          <h2 className="text-xl font-bold text-[#0F294D]">
             {t.admin.schoolInfoTab}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
             {lang === 'bn'
-              ? 'বিদ্যালয়ের লোগো, পরিচিতি, ইতিহাস, প্রধান শিক্ষকের বাণী ও যোগাযোগ তথ্য সম্পাদনা করুন।'
-              : 'Upload your official school logo, edit welcome message, history timeline, and contact details.'}
+              ? 'ওয়েবসাইটের মোবাইল নাম্বার, ইমেইল এড্রেস, ঠিকানা, লোগো ও বিদ্যালয়ের তথ্য এখান থেকে পরিবর্তন করুন।'
+              : 'Update website mobile number, official email address, campus address, logo, and school profile.'}
           </p>
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="px-5 py-2.5 bg-[#6B0F1A] hover:bg-[#4A0404] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+          className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
         >
           <Save className="w-4 h-4" />
-          <span>{saving ? 'Saving...' : t.admin.save}</span>
+          <span>{saving ? (lang === 'bn' ? 'সংরক্ষণ হচ্ছে...' : 'Saving...') : t.admin.save}</span>
         </button>
       </div>
 
@@ -174,19 +264,177 @@ export const AdminSchoolInfoManager: React.FC = () => {
         </div>
       )}
 
+      {/* Primary Contact Details: Mobile Number & Email Address */}
+      <div className="bg-white border-2 border-[#93C5FD] p-6 space-y-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFF6FF] pb-3">
+          <div>
+            <h3 className="text-base font-bold text-[#0F294D]">
+              {lang === 'bn'
+                ? 'যোগাযোগের তথ্য (মোবাইল নাম্বার ও ইমেইল এড্রেস)'
+                : 'Website Contact Details (Mobile Number & Official Email)'}
+            </h3>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              {lang === 'bn'
+                ? 'এখানে পরিবর্তন করলে ওয়েবসাইটের ভর্তি ও ফুটার সেকশনে সাথে সাথে আপডেট হবে।'
+                : 'Changes saved here update the phone number, email address, and office hours shown across the public website.'}
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-4 py-2 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>
+              {saving
+                ? lang === 'bn'
+                  ? 'সংরক্ষণ হচ্ছে...'
+                  : 'Saving...'
+                : lang === 'bn'
+                ? 'যোগাযোগ তথ্য সংরক্ষণ করুন'
+                : 'Save Contact Info'}
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="admin-school-phone"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#0F294D] mb-1.5"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>
+                {lang === 'bn'
+                  ? 'মোবাইল নাম্বার (Mobile Number)'
+                  : 'Mobile / Phone Number (মোবাইল নাম্বার)'}
+              </span>
+            </label>
+            <input
+              id="admin-school-phone"
+              type="tel"
+              maxLength={64}
+              placeholder="+880 17XX-XXXXXX"
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-[#F8FBFF] border border-[#DBEAFE] focus:border-[#1D4ED8] focus:bg-white focus:outline-none text-sm font-mono text-[#0F294D]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-school-email"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#0F294D] mb-1.5"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>
+                {lang === 'bn'
+                  ? 'অফিশিয়াল ইমেইল এড্রেস (Email Address)'
+                  : 'Official Email Address (ইমেইল এড্রেস)'}
+              </span>
+            </label>
+            <input
+              id="admin-school-email"
+              type="email"
+              maxLength={160}
+              placeholder="office@halsasecondary.edu.bd"
+              value={form.email}
+              onChange={(e) => updateField('email', e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-[#F8FBFF] border border-[#DBEAFE] focus:border-[#1D4ED8] focus:bg-white focus:outline-none text-sm text-[#0F294D]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-school-address-en"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F294D] mb-1.5"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>Campus Address (English)</span>
+            </label>
+            <input
+              id="admin-school-address-en"
+              type="text"
+              maxLength={300}
+              placeholder="Halsa Bazar, Mirpur, Kushtia, Bangladesh"
+              value={form.addressEn}
+              onChange={(e) => updateField('addressEn', e.target.value)}
+              className="w-full px-3.5 py-2 border border-[#DBEAFE] focus:border-[#1D4ED8] focus:outline-none text-sm"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-school-address-bn"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F294D] mb-1.5"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>বিদ্যালয়ের ঠিকানা (বাংলা)</span>
+            </label>
+            <input
+              id="admin-school-address-bn"
+              type="text"
+              maxLength={300}
+              placeholder="হালসা বাজার, মিরপুর, কুষ্টিয়া, বাংলাদেশ"
+              value={form.addressBn}
+              onChange={(e) => updateField('addressBn', e.target.value)}
+              className="w-full px-3.5 py-2 border border-[#DBEAFE] focus:border-[#1D4ED8] focus:outline-none text-sm"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-school-hours-en"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F294D] mb-1.5"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>Office Hours (English)</span>
+            </label>
+            <input
+              id="admin-school-hours-en"
+              type="text"
+              maxLength={160}
+              placeholder="Sunday – Thursday · 09:00 AM – 04:00 PM"
+              value={form.officeHoursEn}
+              onChange={(e) => updateField('officeHoursEn', e.target.value)}
+              className="w-full px-3.5 py-2 border border-[#DBEAFE] focus:border-[#1D4ED8] focus:outline-none text-sm"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-school-hours-bn"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#0F294D] mb-1.5"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <span>অফিসের সময়সূচি (বাংলা)</span>
+            </label>
+            <input
+              id="admin-school-hours-bn"
+              type="text"
+              maxLength={160}
+              placeholder="রবিবার – বৃহস্পতিবার · সকাল ০৯:০০ – বিকাল ০৪:০০"
+              value={form.officeHoursBn}
+              onChange={(e) => updateField('officeHoursBn', e.target.value)}
+              className="w-full px-3.5 py-2 border border-[#DBEAFE] focus:border-[#1D4ED8] focus:outline-none text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Logo & Identity */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-5">
-        <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE8E8] pb-3">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-5">
+        <h3 className="text-base font-bold text-[#0F294D] border-b border-[#EFF6FF] pb-3">
           School Crest / Logo & Core Identity
         </h3>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="p-3 bg-[#FAF8F7] border border-[#E5DCDC] shrink-0">
+          <div className="p-3 bg-[#F8FBFF] border border-[#DBEAFE] shrink-0">
             <SchoolCrest logoUrl={form.logoUrl} size={68} />
           </div>
           <div className="flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="px-4 py-2 bg-[#111111] hover:bg-[#6B0F1A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="px-4 py-2 bg-[#0F294D] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>
                   {uploadingField === 'logoUrl'
@@ -215,7 +463,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               placeholder="Or paste logo image URL"
               value={form.logoUrl}
               onChange={(e) => updateField('logoUrl', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-xs"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-xs"
             />
           </div>
         </div>
@@ -230,7 +478,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               required
               value={form.schoolNameEn}
               onChange={(e) => updateField('schoolNameEn', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
             />
           </div>
           <div>
@@ -242,7 +490,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               required
               value={form.schoolNameBn}
               onChange={(e) => updateField('schoolNameBn', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
             />
           </div>
           <div>
@@ -253,7 +501,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.mottoEn}
               onChange={(e) => updateField('mottoEn', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
             />
           </div>
           <div>
@@ -264,7 +512,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.mottoBn}
               onChange={(e) => updateField('mottoBn', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
             />
           </div>
           <div>
@@ -275,7 +523,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.establishedYear}
               onChange={(e) => updateField('establishedYear', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
           <div>
@@ -284,15 +532,15 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.eiin}
               onChange={(e) => updateField('eiin', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
         </div>
       </div>
 
       {/* Hero & Statistics */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-4">
-        <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE8E8] pb-3">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-4">
+        <h3 className="text-base font-bold text-[#0F294D] border-b border-[#EFF6FF] pb-3">
           Hero Banner & Academic Statistics
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -301,14 +549,14 @@ export const AdminSchoolInfoManager: React.FC = () => {
             placeholder="Hero Subtitle (EN)"
             value={form.heroSubtitleEn}
             onChange={(e) => updateField('heroSubtitleEn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <textarea
             rows={2}
             placeholder="হিরো উপশিরোনাম (বাংলা)"
             value={form.heroSubtitleBn}
             onChange={(e) => updateField('heroSubtitleBn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -318,7 +566,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.statsStudents}
               onChange={(e) => updateField('statsStudents', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
           <div>
@@ -327,7 +575,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.statsTeachers}
               onChange={(e) => updateField('statsTeachers', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
           <div>
@@ -338,7 +586,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.statsPassRate}
               onChange={(e) => updateField('statsPassRate', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
           <div>
@@ -347,20 +595,20 @@ export const AdminSchoolInfoManager: React.FC = () => {
               type="text"
               value={form.statsFoundedYear}
               onChange={(e) => updateField('statsFoundedYear', e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-sm font-mono"
             />
           </div>
         </div>
       </div>
 
       {/* Headteacher Welcome */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-4">
-        <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE8E8] pb-3">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-4">
+        <h3 className="text-base font-bold text-[#0F294D] border-b border-[#EFF6FF] pb-3">
           Welcome Message & Headteacher
         </h3>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-2">
-          <div className="w-20 h-20 bg-[#FAF8F7] border border-[#E5DCDC] overflow-hidden shrink-0">
+          <div className="w-20 h-20 bg-[#F8FBFF] border border-[#DBEAFE] overflow-hidden shrink-0">
             <ResilientImage
               src={form.headteacherPhotoUrl}
               alt={form.headteacherNameEn}
@@ -369,7 +617,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
           </div>
           <div className="flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="px-4 py-2 bg-[#111111] hover:bg-[#6B0F1A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="px-4 py-2 bg-[#0F294D] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>
                   {uploadingField === 'headteacherPhotoUrl'
@@ -402,7 +650,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
               onChange={(e) =>
                 updateField('headteacherPhotoUrl', e.target.value)
               }
-              className="w-full px-3 py-2 border border-[#E5DCDC] text-xs"
+              className="w-full px-3 py-2 border border-[#DBEAFE] text-xs"
             />
           </div>
         </div>
@@ -413,35 +661,35 @@ export const AdminSchoolInfoManager: React.FC = () => {
             placeholder="Headteacher Name (EN)"
             value={form.headteacherNameEn}
             onChange={(e) => updateField('headteacherNameEn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <input
             type="text"
             placeholder="প্রধান শিক্ষকের নাম (বাংলা)"
             value={form.headteacherNameBn}
             onChange={(e) => updateField('headteacherNameBn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <textarea
             rows={4}
             placeholder="Welcome Message (EN)"
             value={form.welcomeMessageEn}
             onChange={(e) => updateField('welcomeMessageEn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <textarea
             rows={4}
             placeholder="স্বাগত বাণী (বাংলা)"
             value={form.welcomeMessageBn}
             onChange={(e) => updateField('welcomeMessageBn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
         </div>
       </div>
 
       {/* About & History Milestones */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-4">
-        <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE8E8] pb-3">
+      <div className="bg-white border border-[#DBEAFE] p-6 space-y-4">
+        <h3 className="text-base font-bold text-[#0F294D] border-b border-[#EFF6FF] pb-3">
           About School & 1970 Heritage Timeline
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -450,14 +698,14 @@ export const AdminSchoolInfoManager: React.FC = () => {
             placeholder="About School (EN)"
             value={form.aboutEn}
             onChange={(e) => updateField('aboutEn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
           <textarea
             rows={4}
             placeholder="বিদ্যালয় পরিচিতি (বাংলা)"
             value={form.aboutBn}
             onChange={(e) => updateField('aboutBn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
+            className="w-full px-3 py-2 border border-[#DBEAFE] text-sm"
           />
         </div>
 
@@ -467,7 +715,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
             <button
               type="button"
               onClick={addMilestone}
-              className="px-3 py-1.5 bg-[#111111] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 bg-[#0F294D] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Milestone</span>
@@ -476,7 +724,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
           {form.historyMilestones.map((m, idx) => (
             <div
               key={idx}
-              className="border border-[#E5DCDC] bg-[#FAF8F7] p-4 space-y-2"
+              className="border border-[#DBEAFE] bg-[#F8FBFF] p-4 space-y-2"
             >
               <div className="flex items-center gap-3">
                 <input
@@ -484,7 +732,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
                   value={m.year}
                   placeholder="Year"
                   onChange={(e) => updateMilestone(idx, 'year', e.target.value)}
-                  className="w-24 px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs font-mono"
+                  className="w-24 px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs font-mono"
                 />
                 <input
                   type="text"
@@ -493,7 +741,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
                   onChange={(e) =>
                     updateMilestone(idx, 'titleEn', e.target.value)
                   }
-                  className="flex-1 px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                  className="flex-1 px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                 />
                 <input
                   type="text"
@@ -502,7 +750,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
                   onChange={(e) =>
                     updateMilestone(idx, 'titleBn', e.target.value)
                   }
-                  className="flex-1 px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                  className="flex-1 px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                 />
                 <button
                   type="button"
@@ -520,7 +768,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
                   onChange={(e) =>
                     updateMilestone(idx, 'detailEn', e.target.value)
                   }
-                  className="w-full px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                 />
                 <input
                   type="text"
@@ -529,7 +777,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
                   onChange={(e) =>
                     updateMilestone(idx, 'detailBn', e.target.value)
                   }
-                  className="w-full px-2.5 py-1.5 bg-white border border-[#E5DCDC] text-xs"
+                  className="w-full px-2.5 py-1.5 bg-white border border-[#DBEAFE] text-xs"
                 />
               </div>
             </div>
@@ -537,41 +785,15 @@ export const AdminSchoolInfoManager: React.FC = () => {
         </div>
       </div>
 
-      {/* Contact Information */}
-      <div className="bg-white border border-[#E5DCDC] p-6 space-y-4">
-        <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE8E8] pb-3">
-          Office Contact Details
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            placeholder="Address (EN)"
-            value={form.addressEn}
-            onChange={(e) => updateField('addressEn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
-          />
-          <input
-            type="text"
-            placeholder="ঠিকানা (বাংলা)"
-            value={form.addressBn}
-            onChange={(e) => updateField('addressBn', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
-          />
-          <input
-            type="text"
-            placeholder="Phone"
-            value={form.phone}
-            onChange={(e) => updateField('phone', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm font-mono"
-          />
-          <input
-            type="email"
-            placeholder="Official Email"
-            value={form.email}
-            onChange={(e) => updateField('email', e.target.value)}
-            className="w-full px-3 py-2 border border-[#E5DCDC] text-sm"
-          />
-        </div>
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-6 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+        >
+          <Save className="w-4 h-4" />
+          <span>{saving ? (lang === 'bn' ? 'সংরক্ষণ হচ্ছে...' : 'Saving...') : t.admin.save}</span>
+        </button>
       </div>
     </form>
   );

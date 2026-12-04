@@ -246,6 +246,42 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["titleEn", "examName", "classLevel", "academicYear", "publishedDate", "attachmentType", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Student admission application form submitted from the public website and reviewed by school administrators.",
+      "type": "object",
+      "properties": {
+        "applicationNo": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "gradeLevel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "studentNameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentNameBn": { "type": "string", "maxLength": 120 },
+        "dateOfBirth": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "religion": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "bloodGroup": { "type": "string", "maxLength": 20 },
+        "birthRegNo": { "type": "string", "maxLength": 32 },
+        "nationality": { "type": "string", "maxLength": 60 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherOccupation": { "type": "string", "maxLength": 80 },
+        "motherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motherOccupation": { "type": "string", "maxLength": 80 },
+        "guardianPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "parentEmail": { "type": "string", "maxLength": 160 },
+        "localGuardian": { "type": "string", "maxLength": 140 },
+        "presentAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "permanentAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "previousSchool": { "type": "string", "maxLength": 160 },
+        "previousClass": { "type": "string", "maxLength": 60 },
+        "previousResult": { "type": "string", "maxLength": 80 },
+        "tcNumber": { "type": "string", "maxLength": 60 },
+        "quota": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationNo", "academicYear", "gradeLevel", "studentNameEn", "dateOfBirth", "gender", "religion", "fatherName", "motherName", "guardianPhone", "presentAddress", "permanentAddress", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -292,6 +328,10 @@
     "/examResults/{resultId}": {
       "schema": { "$ref": "#/entities/ExamResult" },
       "description": "Published examination results and searchable roll records."
+    },
+    "/admissionApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Publicly submitted student admission applications containing PII (admin-read only)."
     }
   }
 }

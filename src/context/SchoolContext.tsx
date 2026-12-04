@@ -47,6 +47,7 @@ import {
 import {
   ActivityRecord,
   AdminUserRecord,
+  AdmissionApplicationRecord,
   CategoryRecord,
   ContactMessageRecord,
   EventRecord,
@@ -82,6 +83,7 @@ interface SchoolContextValue {
   events: EventRecord[];
   gallery: GalleryItemRecord[];
   contactMessages: ContactMessageRecord[];
+  admissionApplications: AdmissionApplicationRecord[];
   admins: AdminUserRecord[];
 
   seedDefaultDataToFirestore: (excludeIds?: Set<string>) => Promise<void>;
@@ -132,6 +134,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   const [dbEvents, setDbEvents] = useState<EventRecord[] | null>(null);
   const [dbGallery, setDbGallery] = useState<GalleryItemRecord[] | null>(null);
   const [contactMessages, setContactMessages] = useState<ContactMessageRecord[]>([]);
+  const [admissionApplications, setAdmissionApplications] = useState<AdmissionApplicationRecord[]>([]);
   const [admins, setAdmins] = useState<AdminUserRecord[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [dismissedDefaultIds, setDismissedDefaultIds] = useState<Set<string>>(
@@ -395,10 +398,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [authReady, isSuperAdmin]);
 
-  // Admin-only subscriptions (Contact Inbox & Admin Registry)
+  // Admin-only subscriptions (Contact Inbox, Admission Applications & Admin Registry)
   useEffect(() => {
     if (!authReady || !isSuperAdmin) {
       setContactMessages([]);
+      setAdmissionApplications([]);
       setAdmins([]);
       return;
     }
@@ -421,6 +425,25 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       (err) => handleFirestoreError(err, OperationType.LIST, 'contactMessages')
     );
 
+    const unsubAdmissions = onSnapshot(
+      collection(db, 'admissionApplications'),
+      (snap) => {
+        const items = snap.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<AdmissionApplicationRecord, 'id'>),
+          }))
+          .sort((a, b) => {
+            const ta = a.createdAt?.toMillis?.() ?? 0;
+            const tb = b.createdAt?.toMillis?.() ?? 0;
+            return tb - ta;
+          });
+        setAdmissionApplications(items);
+      },
+      (err) =>
+        handleFirestoreError(err, OperationType.LIST, 'admissionApplications')
+    );
+
     const unsubAdmins = onSnapshot(
       collection(db, 'admins'),
       (snap) => {
@@ -435,6 +458,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
 
     return () => {
       unsubMessages();
+      unsubAdmissions();
       unsubAdmins();
     };
   }, [authReady, isSuperAdmin]);
@@ -758,6 +782,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       events,
       gallery,
       contactMessages,
+      admissionApplications,
       admins,
       seedDefaultDataToFirestore,
       ensureSeeded,
@@ -785,6 +810,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       events,
       gallery,
       contactMessages,
+      admissionApplications,
       admins,
       seedDefaultDataToFirestore,
       ensureSeeded,

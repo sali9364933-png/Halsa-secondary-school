@@ -71,25 +71,25 @@ function paintCrestPlaceholder(
     half,
     half
   );
-  bgGrad.addColorStop(0, '#7c2226');
-  bgGrad.addColorStop(0.7, '#4c1114');
-  bgGrad.addColorStop(1, '#1a0709');
+  bgGrad.addColorStop(0, '#2563EB');
+  bgGrad.addColorStop(0.7, '#1E3A8A');
+  bgGrad.addColorStop(1, '#0F294D');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, size, size);
 
-  ctx.strokeStyle = '#f59e0b';
+  ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = size * 0.026;
   ctx.beginPath();
   ctx.arc(half, half, half * 0.84, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = `700 ${Math.round(size * 0.085)}px sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('HALSA', half, half * 0.86);
   ctx.font = `600 ${Math.round(size * 0.055)}px sans-serif`;
-  ctx.fillStyle = '#fbbf24';
+  ctx.fillStyle = '#DBEAFE';
   ctx.fillText(`ESTD. ${establishedYear}`, half, half * 1.12);
   ctx.restore();
 }
@@ -107,10 +107,10 @@ function paintCrestImage(
   ctx.arc(half, half, half * 0.97, 0, Math.PI * 2);
   ctx.clip();
 
-  ctx.fillStyle = '#3f0e11';
+  ctx.fillStyle = '#1E3A8A';
   ctx.fillRect(0, 0, size, size);
 
-  // Crop slightly inward (1.03x) so the circular emblem fills cleanly without square black edges
+  // Crop slightly inward (1.03x) so the circular emblem fills cleanly without square edges
   const scale = 1.03;
   const drawSize = size * scale;
   const offset = (size - drawSize) / 2;
@@ -253,15 +253,15 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    // Three-point studio lighting
-    const keyLight = new THREE.DirectionalLight(0xfff4d6, 2.35);
+    // Three-point studio lighting calibrated for Blue & White medallion
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
     keyLight.position.set(4.5, 6, 6.5);
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.95);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e3a8a, 1.05);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.75);
+    const rimLight = new THREE.DirectionalLight(0x3b82f6, 1.6);
     rimLight.position.set(-5, 2.5, -4.5);
     scene.add(rimLight);
 
@@ -315,23 +315,23 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
 
     const goldMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        metalness: 0.88,
-        roughness: 0.2,
+        color: 0x1d4ed8,
+        metalness: 0.84,
+        roughness: 0.22,
       })
     );
     const bronzeRimMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xb45309,
-        metalness: 0.78,
-        roughness: 0.3,
+        color: 0x3b82f6,
+        metalness: 0.72,
+        roughness: 0.28,
       })
     );
     const burgundyTrimMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x6b1d20,
-        metalness: 0.35,
-        roughness: 0.45,
+        color: 0xf8fafc,
+        metalness: 0.65,
+        roughness: 0.25,
       })
     );
     const crestFaceMat = trackMat(
@@ -401,13 +401,13 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
     root.add(medalGroup);
     scene.add(root);
 
-    // 6. Instanced orbiting golden motes
+    // 6. Instanced orbiting sapphire motes
     const moteCount = probe.isSoftwareGl ? 14 : 28;
     const moteGeo = trackGeo(new THREE.OctahedronGeometry(0.045, 0));
     const moteMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        metalness: 0.82,
+        color: 0x2563eb,
+        metalness: 0.75,
         roughness: 0.24,
       })
     );
@@ -605,21 +605,21 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#070B14]/95 transition-all duration-500 ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#0F294D]/80 transition-all duration-500 ${
         isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
       role="dialog"
       aria-modal="true"
       aria-label={`${schoolNameBn} স্বাগতম`}
     >
-      {/* Radial ambient gold glow (pure CSS gradient, zero backdrop-blur) */}
+      {/* Radial ambient blue glow */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.20),rgba(15,23,42,0.45)_42%,transparent_72%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(59,130,246,0.28),rgba(15,41,77,0.45)_45%,transparent_72%)]"
         aria-hidden="true"
       />
 
       <div
-        className={`relative w-full max-w-lg rounded-3xl border border-[#F59E0B]/35 bg-[#0F172A] px-6 py-7 sm:px-8 sm:py-8 text-center shadow-[0_30px_90px_rgba(0,0,0,0.85)] transition-transform duration-500 ${
+        className={`relative w-full max-w-lg rounded-3xl border-2 border-blue-200 bg-white px-6 py-7 sm:px-8 sm:py-8 text-center shadow-[0_30px_90px_rgba(15,41,77,0.45)] transition-transform duration-500 ${
           isVisible ? 'scale-100 translate-y-0' : 'scale-95 translate-y-3'
         }`}
       >
@@ -627,7 +627,7 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
           type="button"
           onClick={dismiss}
           aria-label="স্বাগতম বার্তা বন্ধ করুন"
-          className="absolute right-4 top-4 rounded-xl border border-slate-700 bg-slate-900/90 p-2 text-slate-300 transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+          className="absolute right-4 top-4 rounded-xl border border-blue-200 bg-[#EFF6FF] p-2 text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
@@ -637,7 +637,7 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
           {webglFallback ? (
             <div className="flex h-full w-full items-center justify-center [perspective:900px]">
               <div
-                className="relative h-48 w-48 sm:h-52 sm:w-52 rounded-full border-4 border-[#F59E0B] p-1.5 shadow-[0_0_50px_rgba(245,158,11,0.35)]"
+                className="relative h-48 w-48 sm:h-52 sm:w-52 rounded-full border-4 border-[#1D4ED8] p-1.5 shadow-[0_0_50px_rgba(29,78,216,0.28)]"
                 style={{
                   animation: 'spin3dCrest 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards',
                   transformStyle: 'preserve-3d',
@@ -664,32 +664,32 @@ export const WelcomeLogo3DOverlay: React.FC<WelcomeLogo3DOverlayProps> = ({
 
         {/* Welcome Message */}
         <div className="mt-2 space-y-2">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F59E0B]">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1D4ED8]">
             ESTD. {establishedYear} · MIRPUR, KUSHTIA
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F8FAFC]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F294D]">
             স্বাগতম
           </h2>
-          <p className="text-base sm:text-lg font-semibold text-amber-200">
+          <p className="text-base sm:text-lg font-semibold text-[#1E40AF]">
             {welcomeLineBn}
           </p>
-          <p className="text-xs font-mono uppercase tracking-[0.16em] text-slate-400">
+          <p className="text-xs font-mono uppercase tracking-[0.16em] text-slate-500">
             {schoolNameEn}
           </p>
         </div>
 
         {/* Subtle 5-second progress bar & skip button */}
         <div className="mt-6 flex items-center justify-between gap-4">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blue-100">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-amber-300 transition-none"
+              className="h-full rounded-full bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#3B82F6] transition-none"
               style={{ width: `${progressPct}%` }}
             />
           </div>
           <button
             type="button"
             onClick={dismiss}
-            className="shrink-0 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-3.5 py-1.5 text-xs font-semibold text-[#F59E0B] transition-colors hover:bg-[#F59E0B] hover:text-[#0F172A]"
+            className="shrink-0 rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF]"
           >
             প্রবেশ করুন
           </button>

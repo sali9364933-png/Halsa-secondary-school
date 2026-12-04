@@ -38,15 +38,15 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
   return (
     <div className="max-w-[1280px] mx-auto px-6 py-12 lg:py-16 space-y-10">
       {/* Page Header & Segmented Tab Bar */}
-      <div className="border-b border-[#E5DCDC] pb-8 space-y-6">
-        <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+      <div className="border-b border-[#DBEAFE] pb-8 space-y-6">
+        <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
           <span>{t.estBadge}</span>
           <span aria-hidden="true">·</span>
           <span>
             {t.eiinLabel}: {schoolInfo.eiin}
           </span>
         </div>
-        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#111111]">
+        <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#0F294D]">
           {tab === 'about'
             ? t.about.title
             : tab === 'history'
@@ -54,14 +54,14 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
             : t.about.achievementsTitle}
         </h1>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 bg-[#F2ECEB] border border-[#E5DCDC]">
+        <div className="inline-flex flex-wrap gap-1 p-1 bg-[#F2ECEB] border border-[#DBEAFE]">
           <button
             type="button"
             onClick={() => setTab('about')}
             className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               tab === 'about'
-                ? 'bg-[#6B0F1A] text-white'
-                : 'text-neutral-700 hover:text-[#111111]'
+                ? 'bg-[#1D4ED8] text-white'
+                : 'text-neutral-700 hover:text-[#0F294D]'
             }`}
           >
             {t.about.aboutTab}
@@ -71,8 +71,8 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
             onClick={() => setTab('history')}
             className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               tab === 'history'
-                ? 'bg-[#6B0F1A] text-white'
-                : 'text-neutral-700 hover:text-[#111111]'
+                ? 'bg-[#1D4ED8] text-white'
+                : 'text-neutral-700 hover:text-[#0F294D]'
             }`}
           >
             {t.about.historyTab}
@@ -82,8 +82,8 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
             onClick={() => setTab('achievements')}
             className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               tab === 'achievements'
-                ? 'bg-[#6B0F1A] text-white'
-                : 'text-neutral-700 hover:text-[#111111]'
+                ? 'bg-[#1D4ED8] text-white'
+                : 'text-neutral-700 hover:text-[#0F294D]'
             }`}
           >
             {t.about.achievementsTab}
@@ -95,7 +95,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
       {tab === 'about' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <div className="aspect-[16/9] bg-[#F2ECEB] border border-[#E5DCDC] overflow-hidden">
+            <div className="aspect-[16/9] bg-[#F2ECEB] border border-[#DBEAFE] overflow-hidden">
               <ResilientImage
                 src={schoolInfo.heroImageUrl}
                 alt={pickText(lang, schoolInfo.schoolNameEn, schoolInfo.schoolNameBn)}
@@ -107,11 +107,11 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
             </p>
           </div>
 
-          <aside className="lg:col-span-5 bg-white border border-[#E5DCDC] p-7 space-y-6">
-            <div className="flex items-center gap-4 pb-5 border-b border-[#E5DCDC]">
+          <aside className="lg:col-span-5 bg-white border border-[#DBEAFE] p-7 space-y-6">
+            <div className="flex items-center gap-4 pb-5 border-b border-[#DBEAFE]">
               <SchoolCrest logoUrl={schoolInfo.logoUrl} size={52} />
               <div>
-                <h2 className="font-editorial text-xl font-bold text-[#111111]">
+                <h2 className="font-editorial text-xl font-bold text-[#0F294D]">
                   {pickText(lang, schoolInfo.schoolNameEn, schoolInfo.schoolNameBn)}
                 </h2>
                 <p className="text-xs text-neutral-500 font-mono">
@@ -120,7 +120,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
               </div>
             </div>
 
-            <dl className="divide-y divide-[#EFE8E8] text-sm">
+            <dl className="divide-y divide-[#EFF6FF] text-sm">
               <div className="py-3 flex justify-between gap-4">
                 <dt className="text-neutral-500">{t.hero.statsFounded}</dt>
                 <dd className="font-mono font-semibold tabular-nums">
@@ -135,7 +135,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
               </div>
               <div className="py-3 flex justify-between gap-4">
                 <dt className="text-neutral-500">{t.hero.statsStudents}</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#6B0F1A]">
+                <dd className="font-mono font-semibold tabular-nums text-[#1D4ED8]">
                   {schoolInfo.statsStudents}
                 </dd>
               </div>
@@ -147,7 +147,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
               </div>
               <div className="py-3 flex justify-between gap-4">
                 <dt className="text-neutral-500">{t.hero.statsPassRate}</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#6B0F1A]">
+                <dd className="font-mono font-semibold tabular-nums text-[#1D4ED8]">
                   {schoolInfo.statsPassRate}
                 </dd>
               </div>
@@ -169,10 +169,10 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
             {schoolInfo.historyMilestones.map((m, idx) => (
               <div
                 key={`${m.year}-${idx}`}
-                className="bg-white border border-[#E5DCDC] p-6 sm:p-7 space-y-3"
+                className="bg-white border border-[#DBEAFE] p-6 sm:p-7 space-y-3"
               >
-                <div className="flex items-center justify-between border-b border-[#EFE8E8] pb-3">
-                  <span className="text-2xl font-bold font-mono tabular-nums text-[#6B0F1A]">
+                <div className="flex items-center justify-between border-b border-[#EFF6FF] pb-3">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-[#1D4ED8]">
                     {m.year}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-mono text-neutral-400">
@@ -180,7 +180,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-[#111111]">
+                <h3 className="text-lg font-bold text-[#0F294D]">
                   {pickText(lang, m.titleEn, m.titleBn)}
                 </h3>
                 <p className="text-sm text-neutral-700 leading-relaxed">
@@ -196,7 +196,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
       {tab === 'achievements' && (
         <div className="space-y-6">
           {achievements.length === 0 ? (
-            <div className="bg-white border border-[#E5DCDC] p-10 text-center text-neutral-500">
+            <div className="bg-white border border-[#DBEAFE] p-10 text-center text-neutral-500">
               {t.activities.empty}
             </div>
           ) : (
@@ -204,7 +204,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
               {achievements.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#E5DCDC] overflow-hidden flex flex-col"
+                  className="bg-white border border-[#DBEAFE] overflow-hidden flex flex-col"
                 >
                   {item.imageUrl ? (
                     <div className="aspect-[4/3] bg-[#F2ECEB]">
@@ -215,8 +215,8 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="bg-[#4A0404] text-white px-6 py-5 flex items-center justify-between">
-                      <Award className="w-6 h-6 text-[#E4A5AE]" />
+                    <div className="bg-[#1E40AF] text-white px-6 py-5 flex items-center justify-between">
+                      <Award className="w-6 h-6 text-[#93C5FD]" />
                       <span className="text-xs font-mono uppercase tracking-wider">
                         {pickText(lang, item.badgeTextEn, item.badgeTextBn) ||
                           item.category}
@@ -225,7 +225,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
                   )}
                   <div className="p-6 space-y-2.5 flex-1">
                     <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 tabular-nums">
-                      <span className="text-[#6B0F1A] font-semibold">
+                      <span className="text-[#1D4ED8] font-semibold">
                         {pickText(lang, item.badgeTextEn, item.badgeTextBn) ||
                           item.category}
                       </span>
@@ -236,7 +236,7 @@ export const AboutHistoryPage: React.FC<AboutHistoryPageProps> = ({
                         </>
                       )}
                     </div>
-                    <h3 className="text-lg font-bold text-[#111111]">
+                    <h3 className="text-lg font-bold text-[#0F294D]">
                       {pickText(lang, item.titleEn, item.titleBn)}
                     </h3>
                     <p className="text-sm text-neutral-600 leading-relaxed">

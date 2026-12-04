@@ -45,10 +45,10 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
             ? `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) translateY(-4px)`
             : 'rotateX(0deg) rotateY(0deg) translateY(0px)',
         }}
-        className={`tilt-card-3d relative h-full rounded-2xl border bg-[#334155]/45 backdrop-blur-md p-7 overflow-hidden ${
+        className={`tilt-card-3d relative h-full rounded-2xl border bg-white p-7 overflow-hidden ${
           tilt.active
-            ? 'border-[#F59E0B]/70 shadow-[0_24px_48px_-14px_rgba(245,158,11,0.25)]'
-            : 'border-slate-500/25 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.65)]'
+            ? 'border-[#1D4ED8] shadow-[0_24px_48px_-14px_rgba(29,78,216,0.22)]'
+            : 'border-blue-200 shadow-[0_14px_34px_-18px_rgba(15,41,77,0.14)]'
         } ${className}`}
       >
         <div
@@ -56,7 +56,7 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${tilt.gx}% ${tilt.gy}%, rgba(245, 158, 11, 0.14), transparent 60%)`,
+            background: `radial-gradient(360px circle at ${tilt.gx}% ${tilt.gy}%, rgba(37, 99, 235, 0.10), transparent 60%)`,
           }}
         />
         <div className="relative z-10 tilt-card-layer flex flex-col h-full">

@@ -46,12 +46,12 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
   return (
     <div className="max-w-[1280px] mx-auto px-6 py-12 lg:py-16 space-y-10">
       {/* Header & Controls */}
-      <div className="border-b border-[#E5DCDC] pb-8 space-y-6">
+      <div className="border-b border-[#DBEAFE] pb-8 space-y-6">
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+          <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
             {t.home.latestNoticesKicker}
           </p>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#111111] mt-1">
+          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#0F294D] mt-1">
             {t.notices.title}
           </h1>
           <p className="text-base text-neutral-600 mt-3 max-w-2xl">
@@ -61,14 +61,14 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Category Filter Bar */}
-          <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#E5DCDC]">
+          <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#DBEAFE]">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-[#6B0F1A] text-white'
-                  : 'text-neutral-700 hover:text-[#111111]'
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'text-neutral-700 hover:text-[#0F294D]'
               }`}
             >
               {t.notices.allCategories}
@@ -80,8 +80,8 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
                 onClick={() => setSelectedCategory(cat.nameEn)}
                 className={`px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   selectedCategory.toLowerCase() === cat.nameEn.toLowerCase()
-                    ? 'bg-[#6B0F1A] text-white'
-                    : 'text-neutral-700 hover:text-[#111111]'
+                    ? 'bg-[#1D4ED8] text-white'
+                    : 'text-neutral-700 hover:text-[#0F294D]'
                 }`}
               >
                 {pickText(lang, cat.nameEn, cat.nameBn)}
@@ -97,7 +97,7 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.notices.searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#E5DCDC] text-sm focus:outline-none focus:border-[#6B0F1A]"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#DBEAFE] text-sm focus:outline-none focus:border-[#1D4ED8]"
             />
           </div>
         </div>
@@ -105,7 +105,7 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
 
       {/* Notices List */}
       {filteredNotices.length === 0 ? (
-        <div className="bg-white border border-[#E5DCDC] p-12 text-center text-neutral-500">
+        <div className="bg-white border border-[#DBEAFE] p-12 text-center text-neutral-500">
           {t.notices.noResults}
         </div>
       ) : (
@@ -116,21 +116,21 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
               onClick={() => onSelectNotice(notice)}
               className={`bg-white border p-6 transition-colors cursor-pointer group ${
                 notice.isPinned
-                  ? 'border-[#6B0F1A] bg-[#FFFCFC]'
-                  : 'border-[#E5DCDC] hover:border-[#6B0F1A]'
+                  ? 'border-[#1D4ED8] bg-[#FFFCFC]'
+                  : 'border-[#DBEAFE] hover:border-[#1D4ED8]'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 tabular-nums">
                     {notice.isPinned && (
-                      <span className="inline-flex items-center gap-1 text-[#6B0F1A] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#1D4ED8] font-semibold">
                         <Pin className="w-3.5 h-3.5" />
                         {t.notices.pinned}
                       </span>
                     )}
                     {notice.isPinned && <span aria-hidden="true">·</span>}
-                    <span className="text-[#111111] font-medium">
+                    <span className="text-[#0F294D] font-medium">
                       {notice.category}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -141,7 +141,7 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
                       notice.attachmentUrl && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 text-[#6B0F1A]">
+                          <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
                             <FileText className="w-3.5 h-3.5" />
                             {notice.attachmentType.toUpperCase()}
                           </span>
@@ -149,7 +149,7 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
                       )}
                   </div>
 
-                  <h2 className="text-lg sm:text-xl font-bold text-[#111111] group-hover:text-[#6B0F1A] transition-colors">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#0F294D] group-hover:text-[#1D4ED8] transition-colors">
                     {pickText(lang, notice.titleEn, notice.titleBn)}
                   </h2>
 
@@ -161,7 +161,7 @@ export const NoticesPage: React.FC<NoticesPageProps> = ({ onSelectNotice }) => {
                 </div>
 
                 <div className="shrink-0">
-                  <span className="inline-block px-4 py-2 text-xs font-semibold border border-[#6B0F1A] text-[#6B0F1A] group-hover:bg-[#6B0F1A] group-hover:text-white transition-colors whitespace-nowrap">
+                  <span className="inline-block px-4 py-2 text-xs font-semibold border border-[#1D4ED8] text-[#1D4ED8] group-hover:bg-[#1D4ED8] group-hover:text-white transition-colors whitespace-nowrap">
                     {t.notices.viewDetails}
                   </span>
                 </div>

@@ -251,6 +251,50 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidAdmissionApplication(data) {
+      return data.keys().hasAll([
+          'applicationNo', 'academicYear', 'gradeLevel', 'studentNameEn',
+          'dateOfBirth', 'gender', 'religion', 'fatherName', 'motherName',
+          'guardianPhone', 'presentAddress', 'permanentAddress', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'applicationNo', 'academicYear', 'gradeLevel', 'studentNameEn', 'studentNameBn',
+          'dateOfBirth', 'gender', 'religion', 'bloodGroup', 'birthRegNo', 'nationality',
+          'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation',
+          'guardianPhone', 'parentEmail', 'localGuardian', 'presentAddress', 'permanentAddress',
+          'previousSchool', 'previousClass', 'previousResult', 'tcNumber', 'quota', 'notes',
+          'status', 'createdAt'
+        ])
+        && data.applicationNo is string && data.applicationNo.size() >= 4 && data.applicationNo.size() <= 40
+        && data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 16
+        && data.gradeLevel is string && data.gradeLevel.size() >= 2 && data.gradeLevel.size() <= 80
+        && data.studentNameEn is string && data.studentNameEn.size() >= 2 && data.studentNameEn.size() <= 120
+        && isOptString(data, 'studentNameBn', 120)
+        && data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 32
+        && data.gender is string && data.gender in ['Male', 'Female', 'Other']
+        && data.religion is string && data.religion.size() >= 2 && data.religion.size() <= 40
+        && isOptString(data, 'bloodGroup', 20)
+        && isOptString(data, 'birthRegNo', 32)
+        && isOptString(data, 'nationality', 60)
+        && data.fatherName is string && data.fatherName.size() >= 2 && data.fatherName.size() <= 120
+        && isOptString(data, 'fatherOccupation', 80)
+        && data.motherName is string && data.motherName.size() >= 2 && data.motherName.size() <= 120
+        && isOptString(data, 'motherOccupation', 80)
+        && data.guardianPhone is string && data.guardianPhone.size() >= 6 && data.guardianPhone.size() <= 40
+        && isOptString(data, 'parentEmail', 160)
+        && isOptString(data, 'localGuardian', 140)
+        && data.presentAddress is string && data.presentAddress.size() >= 3 && data.presentAddress.size() <= 300
+        && data.permanentAddress is string && data.permanentAddress.size() >= 3 && data.permanentAddress.size() <= 300
+        && isOptString(data, 'previousSchool', 160)
+        && isOptString(data, 'previousClass', 60)
+        && isOptString(data, 'previousResult', 80)
+        && isOptString(data, 'tcNumber', 60)
+        && isOptString(data, 'quota', 60)
+        && isOptString(data, 'notes', 600)
+        && data.status is string && data.status in ['pending', 'reviewed', 'approved', 'rejected']
+        && data.createdAt is timestamp;
+    }
+
     function isValidMediaAsset(data) {
       return data.keys().hasAll(['dataUrl', 'mimeType', 'fileName', 'folder', 'authorId', 'createdAt'])
         && data.keys().hasOnly(['dataUrl', 'mimeType', 'fileName', 'folder', 'authorId', 'createdAt'])
@@ -555,6 +599,21 @@ service cloud.firestore {
         ])
         && isAdmin();
       allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    match /admissionApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(applicationId)
+        && isValidAdmissionApplication(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(applicationId)
+        && isValidAdmissionApplication(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && isAdmin();
+      allow delete: if isValidId(applicationId) && isAdmin();
     }
   }
 }

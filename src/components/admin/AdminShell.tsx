@@ -5,6 +5,7 @@ import {
   Award,
   Calendar,
   CalendarClock,
+  ClipboardList,
   FileText,
   FolderTree,
   Image as ImageIcon,
@@ -22,6 +23,7 @@ import { useSchool } from '../../context/SchoolContext';
 import { UI_COPY, pickText } from '../../i18n/translations';
 import { SchoolCrest } from '../SchoolCrest';
 import { AdminActivitiesManager } from './AdminActivitiesManager';
+import { AdminAdmissionsManager } from './AdminAdmissionsManager';
 import { AdminCategoriesManager } from './AdminCategoriesManager';
 import {
   AdminDashboardOverview,
@@ -55,6 +57,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
     signOutAdmin,
     schoolInfo,
     contactMessages,
+    admissionApplications,
   } = useSchool();
   const t = UI_COPY[lang];
 
@@ -64,7 +67,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   // Loading Auth Gate
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAF8F7] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F8FBFF] flex items-center justify-center p-6">
         <div className="text-sm font-mono text-neutral-600">
           Verifying administrator session...
         </div>
@@ -75,7 +78,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   // Unauthenticated Login Screen
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#111111] text-white flex flex-col justify-between p-6">
+      <div className="min-h-screen bg-[#0F294D] text-white flex flex-col justify-between p-6">
         <div className="max-w-[1280px] w-full mx-auto flex items-center justify-between">
           <button
             type="button"
@@ -88,20 +91,20 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           <button
             type="button"
             onClick={toggleLang}
-            className="px-3.5 py-1.5 border border-white/25 text-xs font-semibold hover:bg-[#6B0F1A] cursor-pointer"
+            className="px-3.5 py-1.5 border border-white/25 text-xs font-semibold hover:bg-[#1D4ED8] cursor-pointer"
           >
             {t.switchLang}
           </button>
         </div>
 
-        <div className="max-w-md w-full mx-auto bg-white text-[#111111] border border-[#E5DCDC] p-8 space-y-6">
-          <div className="flex items-center gap-4 border-b border-[#EFE8E8] pb-5">
+        <div className="max-w-md w-full mx-auto bg-white text-[#0F294D] border border-[#DBEAFE] p-8 space-y-6">
+          <div className="flex items-center gap-4 border-b border-[#EFF6FF] pb-5">
             <SchoolCrest logoUrl={schoolInfo.logoUrl} size={48} />
             <div>
-              <p className="text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+              <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
                 {t.admin.portalTitle}
               </p>
-              <h1 className="font-editorial text-xl font-bold text-[#111111]">
+              <h1 className="font-editorial text-xl font-bold text-[#0F294D]">
                 {pickText(
                   lang,
                   schoolInfo.schoolNameEn,
@@ -112,7 +115,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-lg font-bold text-[#111111]">
+            <h2 className="text-lg font-bold text-[#0F294D]">
               {t.admin.loginHeading}
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed">
@@ -129,7 +132,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           <button
             type="button"
             onClick={() => void signInWithGoogle()}
-            className="w-full py-3 px-5 bg-[#6B0F1A] hover:bg-[#4A0404] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-3 px-5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" />
             <span>{t.admin.signInGoogle}</span>
@@ -146,25 +149,25 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   // Authenticated but NOT authorized Admin
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#FAF8F7] flex items-center justify-center p-6">
-        <div className="max-w-lg w-full bg-white border border-[#E5DCDC] p-8 space-y-5">
-          <div className="flex items-center gap-3 text-[#6B0F1A]">
+      <div className="min-h-screen bg-[#F8FBFF] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-white border border-[#DBEAFE] p-8 space-y-5">
+          <div className="flex items-center gap-3 text-[#1D4ED8]">
             <ShieldAlert className="w-6 h-6 shrink-0" />
-            <h1 className="text-lg font-bold text-[#111111]">
+            <h1 className="text-lg font-bold text-[#0F294D]">
               {t.admin.accessDeniedTitle}
             </h1>
           </div>
           <p className="text-sm text-neutral-600 leading-relaxed">
             {t.admin.accessDeniedDesc}
           </p>
-          <div className="bg-[#FAF8F7] border border-[#E5DCDC] p-4 space-y-2 text-xs font-mono">
+          <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-2 text-xs font-mono">
             <div>
               <span className="text-neutral-500">Email: </span>
-              <span className="text-[#111111] font-semibold">{user.email}</span>
+              <span className="text-[#0F294D] font-semibold">{user.email}</span>
             </div>
             <div>
               <span className="text-neutral-500">{t.admin.yourUid}: </span>
-              <span className="text-[#111111] break-all select-all">
+              <span className="text-[#0F294D] break-all select-all">
                 {user.uid}
               </span>
             </div>
@@ -173,14 +176,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
             <button
               type="button"
               onClick={() => void signOutAdmin()}
-              className="px-4 py-2.5 bg-[#6B0F1A] text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2.5 bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer"
             >
               {t.admin.signOut}
             </button>
             <button
               type="button"
               onClick={onExitAdmin}
-              className="px-4 py-2.5 border border-[#E5DCDC] text-xs font-semibold text-[#111111] cursor-pointer"
+              className="px-4 py-2.5 border border-[#DBEAFE] text-xs font-semibold text-[#0F294D] cursor-pointer"
             >
               {t.admin.backToPublic}
             </button>
@@ -192,6 +195,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
 
   const unreadCount = contactMessages.filter(
     (m) => m.status === 'unread'
+  ).length;
+  const pendingAdmissionsCount = admissionApplications.filter(
+    (a) => a.status === 'pending'
   ).length;
 
   const navItems: {
@@ -212,6 +218,12 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
     ...(isSuperAdmin
       ? [
           {
+            id: 'admissions' as AdminTab,
+            label: t.admin.admissionsTab,
+            icon: ClipboardList,
+            badge: pendingAdmissionsCount,
+          },
+          {
             id: 'messages' as AdminTab,
             label: t.admin.messagesTab,
             icon: Mail,
@@ -228,9 +240,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F7] text-[#111111] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8FBFF] text-[#0F294D] flex flex-col lg:flex-row">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-[#111111] text-white px-4 h-14 flex items-center justify-between border-b border-white/10">
+      <div className="lg:hidden bg-[#0F294D] text-white px-4 h-14 flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-2.5">
           <SchoolCrest logoUrl={schoolInfo.logoUrl} size={30} inverted />
           <span className="text-sm font-bold truncate">
@@ -251,13 +263,13 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
       <aside
         className={`${
           sidebarOpen ? 'block' : 'hidden'
-        } lg:block w-full lg:w-[270px] shrink-0 bg-[#111111] text-white border-r border-white/10 flex flex-col justify-between`}
+        } lg:block w-full lg:w-[270px] shrink-0 bg-[#0F294D] text-white border-r border-white/10 flex flex-col justify-between`}
       >
         <div className="p-5 space-y-6">
           <div className="hidden lg:flex items-center gap-3 pb-5 border-b border-white/10">
             <SchoolCrest logoUrl={schoolInfo.logoUrl} size={40} inverted />
             <div className="min-w-0">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-[#E4A5AE]">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#93C5FD]">
                 {t.admin.portalTitle}
               </div>
               <div className="text-sm font-bold truncate">
@@ -277,7 +289,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
                   onClick={() => handleSelectTab(item.id)}
                   className={`w-full px-3.5 py-2.5 text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#6B0F1A] text-white'
+                      ? 'bg-[#1D4ED8] text-white'
                       : 'text-white/75 hover:text-white hover:bg-white/5'
                   }`}
                 >
@@ -286,7 +298,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
                     <span>{item.label}</span>
                   </span>
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="font-mono text-[11px] text-[#E4A5AE] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#93C5FD] tabular-nums">
                       {item.badge}
                     </span>
                   )}
@@ -310,7 +322,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
             <button
               type="button"
               onClick={() => void signOutAdmin()}
-              className="w-full px-3 py-2 bg-[#4A0404] hover:bg-[#6B0F1A] text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full px-3 py-2 bg-[#1E40AF] hover:bg-[#1D4ED8] text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t.admin.signOut}</span>
@@ -321,10 +333,10 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
 
       {/* Main Content Viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="bg-white border-b border-[#E5DCDC] px-6 h-16 flex items-center justify-between gap-4">
+        <header className="bg-white border-b border-[#DBEAFE] px-6 h-16 flex items-center justify-between gap-4">
           <div className="text-xs font-mono text-neutral-500 truncate">
             {schoolInfo.schoolNameEn} /{' '}
-            <span className="text-[#111111] font-semibold">
+            <span className="text-[#0F294D] font-semibold">
               {navItems.find((i) => i.id === activeTab)?.label}
             </span>
           </div>
@@ -332,14 +344,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
             <button
               type="button"
               onClick={toggleLang}
-              className="px-3 py-1.5 border border-[#E5DCDC] text-xs font-semibold hover:border-[#6B0F1A] cursor-pointer"
+              className="px-3 py-1.5 border border-[#DBEAFE] text-xs font-semibold hover:border-[#1D4ED8] cursor-pointer"
             >
               {t.switchLang}
             </button>
             <button
               type="button"
               onClick={onExitAdmin}
-              className="px-3.5 py-1.5 bg-[#111111] text-white text-xs font-semibold hover:bg-[#6B0F1A] cursor-pointer hidden sm:inline-flex"
+              className="px-3.5 py-1.5 bg-[#0F294D] text-white text-xs font-semibold hover:bg-[#1D4ED8] cursor-pointer hidden sm:inline-flex"
             >
               {t.admin.backToPublic}
             </button>
@@ -358,6 +370,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           {activeTab === 'gallery' && <AdminGalleryManager />}
           {activeTab === 'categories' && <AdminCategoriesManager />}
           {activeTab === 'schoolInfo' && <AdminSchoolInfoManager />}
+          {activeTab === 'admissions' && <AdminAdmissionsManager />}
           {activeTab === 'messages' && <AdminMessagesManager />}
           {activeTab === 'admins' && <AdminUsersManager />}
         </main>

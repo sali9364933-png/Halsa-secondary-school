@@ -45,7 +45,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
   return (
     <>
       {/* Non-sticky institutional utility ribbon */}
-      <div className="hidden md:block bg-[#111111] text-white/80 text-xs border-b border-white/10">
+      <div className="hidden md:block bg-[#0F294D] text-white/80 text-xs border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-6 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3 font-mono tabular-nums">
             <span>
@@ -84,16 +84,16 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
       </div>
 
       {/* Sticky 3-Zone Top Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5DCDC]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DBEAFE]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-3 text-left shrink-0 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#6B0F1A]"
+            className="flex items-center gap-3 text-left shrink-0 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
           >
             <SchoolCrest logoUrl={schoolInfo.logoUrl} size={38} />
-            <span className="font-editorial font-bold text-base sm:text-lg lg:text-xl tracking-tight text-[#111111] group-hover:text-[#6B0F1A] transition-colors whitespace-nowrap shrink-0">
+            <span className="font-editorial font-bold text-base sm:text-lg lg:text-xl tracking-tight text-[#0F294D] group-hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0">
               {t.brandShort}
             </span>
           </button>
@@ -112,8 +112,8 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
                   onClick={() => handleNav(link.id)}
                   className={`py-1 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#6B0F1A] border-[#6B0F1A] font-semibold'
-                      : 'border-transparent hover:text-[#111111] hover:border-neutral-300'
+                      ? 'text-[#1D4ED8] border-[#1D4ED8] font-semibold'
+                      : 'border-transparent hover:text-[#0F294D] hover:border-neutral-300'
                   }`}
                 >
                   {link.label}
@@ -127,7 +127,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <button
               type="button"
               onClick={toggleLang}
-              className="px-4 py-2 text-xs sm:text-sm font-semibold bg-[#6B0F1A] text-white hover:bg-[#4A0404] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               aria-label="Toggle Bengali or English language"
             >
               {t.switchLang}
@@ -136,7 +136,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#111111] border border-[#E5DCDC] hover:bg-[#F2ECEB] transition-colors cursor-pointer"
+              className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#0F294D] border border-[#DBEAFE] hover:bg-[#F2ECEB] transition-colors cursor-pointer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
             >
@@ -147,7 +147,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden bg-white border-t border-[#E5DCDC] px-4 py-4 space-y-1">
+          <div className="lg:hidden bg-white border-t border-[#DBEAFE] px-4 py-4 space-y-1">
             {(
               [
                 { id: 'home', label: t.nav.home },
@@ -165,8 +165,8 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
                 onClick={() => handleNav(item.id)}
                 className={`w-full text-left px-3 py-3 text-sm font-medium border-b border-[#F2ECEB] transition-colors cursor-pointer ${
                   currentRoute === item.id
-                    ? 'text-[#6B0F1A] font-semibold bg-[#FAF8F7]'
-                    : 'text-[#111111] hover:bg-[#FAF8F7]'
+                    ? 'text-[#1D4ED8] font-semibold bg-[#F8FBFF]'
+                    : 'text-[#0F294D] hover:bg-[#F8FBFF]'
                 }`}
               >
                 {item.label}
@@ -180,7 +180,7 @@ export const PublicNavbar: React.FC<PublicNavbarProps> = ({
                   setMobileOpen(false);
                   onOpenAdmin();
                 }}
-                className="w-full px-4 py-3 bg-[#111111] text-white text-sm font-medium flex items-center justify-center gap-2 hover:bg-[#4A0404] transition-colors cursor-pointer"
+                className="w-full px-4 py-3 bg-[#0F294D] text-white text-sm font-medium flex items-center justify-center gap-2 hover:bg-[#1E40AF] transition-colors cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>{t.nav.admin}</span>

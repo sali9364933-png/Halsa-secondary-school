@@ -24,21 +24,21 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF8F7] text-[#111111] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-[#E5DCDC] p-8 space-y-4">
-            <p className="text-xs font-mono uppercase tracking-widest text-[#6B0F1A]">
+        <div className="min-h-screen bg-[#F8FBFF] text-[#0F294D] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-[#DBEAFE] rounded-2xl p-8 space-y-4 shadow-sm">
+            <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
               Halsa Secondary School
             </p>
-            <h1 className="text-2xl font-bold font-editorial text-[#111111]">
+            <h1 className="text-2xl font-bold font-editorial text-[#0F294D]">
               Unable to load this section
             </h1>
-            <p className="text-sm text-neutral-600 break-words leading-relaxed">
+            <p className="text-sm text-slate-600 break-words leading-relaxed">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 bg-[#6B0F1A] text-white text-sm font-medium hover:bg-[#4A0404] transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition-colors cursor-pointer"
             >
               Reload Page
             </button>
