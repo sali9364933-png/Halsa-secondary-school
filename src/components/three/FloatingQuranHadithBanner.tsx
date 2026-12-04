@@ -3,11 +3,13 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Shuffle,
   Sparkles,
   X,
 } from 'lucide-react';
+import quranHadithRaw from '../../data/quranHadithData.json';
 
-interface WisdomQuote {
+export interface WisdomQuote {
   id: string;
   source: 'quran' | 'hadith';
   sourceLabelBn: string;
@@ -16,97 +18,7 @@ interface WisdomQuote {
   referenceBn: string;
 }
 
-const WISDOM_QUOTES: WisdomQuote[] = [
-  {
-    id: 'alaq-1',
-    source: 'quran',
-    sourceLabelBn: 'আল-কুরআন',
-    arabic: 'اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ',
-    bengali: '“পড়ো তোমার প্রতিপালকের নামে, যিনি সৃষ্টি করেছেন।”',
-    referenceBn: 'সূরা আল-আলাক, আয়াত ১',
-  },
-  {
-    id: 'muslim-2699',
-    source: 'hadith',
-    sourceLabelBn: 'আল-হাদিস',
-    arabic:
-      'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ',
-    bengali:
-      '“যে ব্যক্তি জ্ঞান অর্জনের জন্য কোনো পথ অবলম্বন করে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।”',
-    referenceBn: 'সহীহ মুসলিম, হাদিস ২৬৯৯',
-  },
-  {
-    id: 'taha-114',
-    source: 'quran',
-    sourceLabelBn: 'আল-কুরআন',
-    arabic: 'وَقُل رَّبِّ زِدْنِي عِلْمًا',
-    bengali: '“এবং বলো, হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দাও।”',
-    referenceBn: 'সূরা ত্ব-হা, আয়াত ১১৪',
-  },
-  {
-    id: 'ibn-majah-224',
-    source: 'hadith',
-    sourceLabelBn: 'আল-হাদিস',
-    arabic: 'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',
-    bengali: '“জ্ঞান অর্জন করা প্রত্যেক মুসলিমের উপর ফরজ (অবশ্যকর্তব্য)।”',
-    referenceBn: 'সুনানে ইবনে মাজাহ, হাদিস ২২৪',
-  },
-  {
-    id: 'mujadilah-11',
-    source: 'quran',
-    sourceLabelBn: 'আল-কুরআন',
-    arabic:
-      'يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ',
-    bengali:
-      '“তোমাদের মধ্যে যারা ঈমান এনেছে এবং যাদেরকে জ্ঞান দান করা হয়েছে, আল্লাহ তাদের মর্যাদা উচ্চ করে দেবেন।”',
-    referenceBn: 'সূরা আল-মুজাদালাহ, আয়াত ১১',
-  },
-  {
-    id: 'bukhari-6094',
-    source: 'hadith',
-    sourceLabelBn: 'আল-হাদিস',
-    arabic:
-      'إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ',
-    bengali:
-      '“নিশ্চয়ই সত্যবাদিতা পুণ্যের পথে পরিচালিত করে এবং পুণ্য জান্নাতের দিকে নিয়ে যায়।”',
-    referenceBn: 'সহীহ বুখারী, হাদিস ৬০৯৪',
-  },
-  {
-    id: 'baqarah-153',
-    source: 'quran',
-    sourceLabelBn: 'আল-কুরআন',
-    arabic:
-      'يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',
-    bengali:
-      '“হে ঈমানদারগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।”',
-    referenceBn: 'সূরা আল-বাকারা, আয়াত ১৫৩',
-  },
-  {
-    id: 'bukhari-6035',
-    source: 'hadith',
-    sourceLabelBn: 'আল-হাদিস',
-    arabic: 'إِنَّ مِنْ خِيَارِكُمْ أَحْسَنَكُمْ أَخْلَاقًا',
-    bengali: '“নিশ্চয়ই তোমাদের মধ্যে সর্বোত্তম ব্যক্তি সে, যার চরিত্র সবচেয়ে সুন্দর।”',
-    referenceBn: 'সহীহ বুখারী, হাদিস ৬০৩৫',
-  },
-  {
-    id: 'inshirah-6',
-    source: 'quran',
-    sourceLabelBn: 'আল-কুরআন',
-    arabic: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
-    bengali: '“নিশ্চয়ই কষ্টের সাথেই রয়েছে স্বস্তি।”',
-    referenceBn: 'সূরা আল-ইনশিরাহ, আয়াত ৬',
-  },
-  {
-    id: 'tirmidhi-1921',
-    source: 'hadith',
-    sourceLabelBn: 'আল-হাদিস',
-    arabic: 'لَيْسَ مِنَّا مَنْ لَمْ يَرْحَمْ صَغِيرَنَا وَيُوَقِّرْ كَبِيرَنَا',
-    bengali:
-      '“সে আমাদের অন্তর্ভুক্ত নয়, যে আমাদের ছোটদের স্নেহ করে না এবং বড়দের সম্মান করে না।”',
-    referenceBn: 'সুনানে তিরমিযী, হাদিস ১৯২১',
-  },
-];
+const WISDOM_QUOTES = quranHadithRaw as WisdomQuote[];
 
 type SourceFilter = 'all' | 'quran' | 'hadith';
 
@@ -129,6 +41,15 @@ export const FloatingQuranHadithBanner: React.FC<FloatingQuranHadithBannerProps>
   const safeIndex =
     filteredQuotes.length > 0 ? currentIndex % filteredQuotes.length : 0;
   const activeQuote = filteredQuotes[safeIndex] || WISDOM_QUOTES[0];
+
+  const showRandomQuote = () => {
+    if (filteredQuotes.length <= 1) return;
+    let next = Math.floor(Math.random() * filteredQuotes.length);
+    if (next === safeIndex) {
+      next = (safeIndex + 1) % filteredQuotes.length;
+    }
+    setCurrentIndex(next);
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -173,7 +94,7 @@ export const FloatingQuranHadithBanner: React.FC<FloatingQuranHadithBannerProps>
   return (
     <aside
       aria-label="কুরআন ও হাদিসের বাণী"
-      className="fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[410px] z-30"
+      className="fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[420px] z-30"
     >
       <div className="overflow-hidden rounded-2xl border-2 border-[#1D4ED8]/35 bg-white text-[#0F294D] shadow-[0_22px_56px_rgba(15,41,77,0.26)]">
         {/* Top Royal Blue Header */}
@@ -238,25 +159,36 @@ export const FloatingQuranHadithBanner: React.FC<FloatingQuranHadithBannerProps>
 
         {/* High-Contrast Readable Quote Body */}
         <div className="bg-white px-4 py-3.5 sm:px-5 sm:py-4">
-          <p
-            dir="rtl"
-            lang="ar"
-            className="font-arabic text-right text-[18px] sm:text-[20px] font-bold leading-[1.95] text-[#0F294D]"
-          >
-            {activeQuote.arabic}
-          </p>
+          <div className="max-h-[48vh] overflow-y-auto pr-0.5 space-y-2.5">
+            <p
+              dir="rtl"
+              lang="ar"
+              className="font-arabic text-right text-[18px] sm:text-[20px] font-bold leading-[1.95] text-[#0F294D]"
+            >
+              {activeQuote.arabic}
+            </p>
 
-          <p className="mt-2.5 rounded-xl border border-blue-200 bg-[#EFF6FF] px-3.5 py-2.5 text-[14px] sm:text-[15px] font-semibold leading-relaxed text-[#0F294D]">
-            {activeQuote.bengali}
-          </p>
+            <p className="rounded-xl border border-blue-200 bg-[#EFF6FF] px-3.5 py-2.5 text-[14px] sm:text-[15px] font-semibold leading-relaxed text-[#0F294D]">
+              {activeQuote.bengali}
+            </p>
+          </div>
 
           {/* Reference & Manual Navigation */}
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-blue-100 pt-2.5">
-            <span className="truncate text-xs font-bold text-[#1D4ED8]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-blue-100 pt-2.5">
+            <span className="truncate text-xs font-bold text-[#1D4ED8] max-w-[165px] sm:max-w-[185px]">
               — {activeQuote.referenceBn}
             </span>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={showRandomQuote}
+                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-[#EFF6FF] p-1.5 text-[11px] font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
+                aria-label="র‍্যান্ডম বাণী দেখুন"
+                title="নতুন আরেকটি বাণী"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+              </button>
               <button
                 type="button"
                 onClick={() =>
@@ -265,7 +197,7 @@ export const FloatingQuranHadithBanner: React.FC<FloatingQuranHadithBannerProps>
                       filteredQuotes.length
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
                 aria-label="পূর্ববর্তী বাণী"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -276,7 +208,7 @@ export const FloatingQuranHadithBanner: React.FC<FloatingQuranHadithBannerProps>
                 onClick={() =>
                   setCurrentIndex((safeIndex + 1) % filteredQuotes.length)
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-blue-200 bg-[#EFF6FF] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white"
                 aria-label="পরবর্তী বাণী"
               >
                 <span>পরবর্তী</span>

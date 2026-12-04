@@ -15,7 +15,6 @@ import {
   Palette,
   Phone,
   Pin,
-  ShieldCheck,
   Trophy,
   X,
 } from 'lucide-react';
@@ -1013,16 +1012,6 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                   </a>
                 )}
               </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-200 hover:text-white"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Administrator Console
-                </button>
-              </div>
             </div>
           </div>
 
@@ -1031,6 +1020,12 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               © {new Date().getFullYear()} {schoolInfo.schoolNameEn}. All rights reserved.
             </span>
             <span>EIIN {schoolInfo.eiin} · Established 1970</span>
+          </div>
+
+          <div className="mt-6 border-t border-white/15 pt-6 text-center">
+            <p className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+              This Website made by Safiul Islam
+            </p>
           </div>
         </div>
       </footer>
