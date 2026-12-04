@@ -171,12 +171,81 @@ export interface ContactMessageRecord {
   createdAt?: Timestamp;
 }
 
+export interface ExamScheduleRow {
+  examDate: string;
+  day: string;
+  timeSlot: string;
+  subject: string;
+  subjectCode?: string;
+  roomOrShift?: string;
+}
+
+export interface ExamRoutineRecord {
+  id: string;
+  titleEn: string;
+  titleBn?: string;
+  examName: string;
+  classLevel: string;
+  academicYear: string;
+  publishedDate: string;
+  instructionsEn?: string;
+  instructionsBn?: string;
+  scheduleRows: ExamScheduleRow[];
+  attachmentUrl?: string;
+  attachmentName?: string;
+  attachmentStoragePath?: string;
+  attachmentType: AttachmentType;
+  isPublished: boolean;
+  authorId: string;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface StudentResultRow {
+  roll: string;
+  studentName: string;
+  group?: string;
+  gpa?: string;
+  grade?: string;
+  totalMarks?: string;
+  status: string;
+}
+
+export interface ExamResultRecord {
+  id: string;
+  titleEn: string;
+  titleBn?: string;
+  examName: string;
+  classLevel: string;
+  academicYear: string;
+  publishedDate: string;
+  passRate?: string;
+  summaryEn?: string;
+  summaryBn?: string;
+  studentRows: StudentResultRow[];
+  attachmentUrl?: string;
+  attachmentName?: string;
+  attachmentStoragePath?: string;
+  attachmentType: AttachmentType;
+  isPublished: boolean;
+  authorId: string;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
 export const FIELD_LIMITS = {
   titleMax: 240,
   summaryMax: 600,
   contentMax: 10000,
   descriptionMax: 6000,
   galleryDescMax: 1500,
+  instructionsMax: 3000,
+  examNameMax: 120,
+  classLevelMax: 80,
+  yearMax: 16,
+  passRateMax: 32,
+  scheduleRowsMax: 30,
+  studentRowsMax: 100,
   categoryMax: 80,
   urlMax: 2048,
   dateMax: 32,

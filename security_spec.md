@@ -1,12 +1,13 @@
 # Security Specification — Halsa Secondary School
 
 ## 1. Data Invariants
-1. Public visitors can only read (`get` / `list`) documents where `isPublished == true` (for `notices`, `activities`, `events`, `gallery`), public school info (`/settings/schoolInfo`), and public taxonomy (`/categories`).
+1. Public visitors can only read (`get` / `list`) documents where `isPublished == true` (for `notices`, `activities`, `events`, `gallery`, `examRoutines`, `examResults`), public school info (`/settings/schoolInfo`), and public taxonomy (`/categories`).
 2. Public visitors can never read `contactMessages` or `admins` (PII isolation).
-3. All write operations on CMS collections (`settings`, `categories`, `notices`, `activities`, `events`, `gallery`, `admins`) require `request.auth != null`, `request.auth.token.email_verified == true`, and verified Admin authorization (`isAdmin()`).
+3. All write operations on CMS collections (`settings`, `categories`, `notices`, `activities`, `events`, `gallery`, `examRoutines`, `examResults`, `admins`) require `request.auth != null`, `request.auth.token.email_verified == true`, and verified Admin authorization (`isAdmin()`).
 4. Document IDs on single-document operations must match `^[a-zA-Z0-9_\-]+$` and be at most 128 characters.
 5. Immutable fields (`createdAt`, `authorId` / `createdBy`) cannot be changed during updates; `createdAt` must equal `request.time` on creation and `updatedAt` must equal `request.time` on mutation.
 6. Public `contactMessages` creation enforces `status == 'unread'`, strict field lengths, `keys().hasOnly(...)`, and `createdAt == request.time`.
+7. Bounded list validation: `scheduleRows` on `examRoutines` is capped at 30 items and `studentRows` on `examResults` is capped at 100 items, containing no private contact PII.
 
 ## 2. Adversarial Payloads ("Dirty Dozen")
 1. **Unauthenticated Notice Create**: Public user attempts `addDoc(collection(db, 'notices'), ...)` -> Denied.

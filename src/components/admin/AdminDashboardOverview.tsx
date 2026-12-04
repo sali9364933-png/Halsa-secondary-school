@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import {
   Activity,
+  Award,
   Calendar,
+  CalendarClock,
   Database,
   FileText,
   FolderOpen,
@@ -15,6 +17,8 @@ import { UI_COPY } from '../../i18n/translations';
 export type AdminTab =
   | 'dashboard'
   | 'notices'
+  | 'examRoutines'
+  | 'examResults'
   | 'activities'
   | 'events'
   | 'gallery'
@@ -33,6 +37,8 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
   const {
     lang,
     notices,
+    examRoutines,
+    examResults,
     activities,
     events,
     gallery,
@@ -61,6 +67,20 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
       sub: `${publishedNotices} ${t.admin.published}`,
       icon: FileText,
       tab: 'notices' as AdminTab,
+    },
+    {
+      label: t.admin.examRoutinesTab,
+      value: examRoutines.length,
+      sub: `${examRoutines.filter((r) => r.isPublished).length} ${t.admin.published}`,
+      icon: CalendarClock,
+      tab: 'examRoutines' as AdminTab,
+    },
+    {
+      label: t.admin.examResultsTab,
+      value: examResults.length,
+      sub: `${examResults.filter((r) => r.isPublished).length} ${t.admin.published}`,
+      icon: Award,
+      tab: 'examResults' as AdminTab,
     },
     {
       label: t.admin.activitiesTab,
@@ -203,7 +223,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => onSelectTab('notices')}
@@ -211,6 +231,22 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           >
             <Plus className="w-4 h-4 text-[#6B0F1A]" />
             <span>{t.admin.noticesTab}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('examRoutines')}
+            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <span>{t.admin.examRoutinesTab}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('examResults')}
+            className="px-4 py-3 bg-[#FAF8F7] border border-[#E5DCDC] hover:border-[#6B0F1A] text-left text-sm font-semibold text-[#111111] flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-[#6B0F1A]" />
+            <span>{t.admin.examResultsTab}</span>
           </button>
           <button
             type="button"

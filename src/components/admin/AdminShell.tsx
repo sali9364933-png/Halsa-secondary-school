@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import {
   Activity,
   ArrowLeft,
+  Award,
   Calendar,
+  CalendarClock,
   FileText,
   FolderTree,
   Image as ImageIcon,
@@ -26,6 +28,8 @@ import {
   AdminTab,
 } from './AdminDashboardOverview';
 import { AdminEventsManager } from './AdminEventsManager';
+import { AdminExamResultManager } from './AdminExamResultManager';
+import { AdminExamRoutineManager } from './AdminExamRoutineManager';
 import { AdminGalleryManager } from './AdminGalleryManager';
 import {
   AdminMessagesManager,
@@ -198,6 +202,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   }[] = [
     { id: 'dashboard', label: t.admin.dashboard, icon: LayoutDashboard },
     { id: 'notices', label: t.admin.noticesTab, icon: FileText },
+    { id: 'examRoutines', label: t.admin.examRoutinesTab, icon: CalendarClock },
+    { id: 'examResults', label: t.admin.examResultsTab, icon: Award },
     { id: 'activities', label: t.admin.activitiesTab, icon: Activity },
     { id: 'events', label: t.admin.eventsTab, icon: Calendar },
     { id: 'gallery', label: t.admin.galleryTab, icon: ImageIcon },
@@ -345,6 +351,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
             <AdminDashboardOverview onSelectTab={handleSelectTab} />
           )}
           {activeTab === 'notices' && <AdminNoticesManager />}
+          {activeTab === 'examRoutines' && <AdminExamRoutineManager />}
+          {activeTab === 'examResults' && <AdminExamResultManager />}
           {activeTab === 'activities' && <AdminActivitiesManager />}
           {activeTab === 'events' && <AdminEventsManager />}
           {activeTab === 'gallery' && <AdminGalleryManager />}

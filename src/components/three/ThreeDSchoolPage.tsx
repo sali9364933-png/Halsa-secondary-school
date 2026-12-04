@@ -27,6 +27,7 @@ import { EventRecord, NoticeRecord } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 import { AcademicEmblemCanvas, EmblemFocus } from './AcademicEmblemCanvas';
 import { AnimatedStatCard } from './AnimatedStatCard';
+import { ExamsAndResultsSection } from './ExamsAndResultsSection';
 import { StudentPortalModal } from './StudentPortalModal';
 import { TiltCard3D } from './TiltCard3D';
 import { VirtualTourModal } from './VirtualTourModal';
@@ -39,6 +40,7 @@ interface ThreeDSchoolPageProps {
 
 const NAV_LINKS = [
   { href: '#notices', label: 'নোটিশ বোর্ড' },
+  { href: '#exams-results', label: 'পরীক্ষা ও রেজাল্ট' },
   { href: '#about', label: 'About' },
   { href: '#academics', label: 'Academics' },
   { href: '#campus-life', label: 'Campus Life' },
@@ -326,14 +328,24 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                   সর্বশেষ বিজ্ঞপ্তি ও জরুরি নোটিশ
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setPortalOpen(true)}
-                className="self-start sm:self-auto inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#1E293B] px-3.5 py-2 text-xs font-semibold text-[#F59E0B] transition-colors hover:border-[#F59E0B] hover:bg-[#334155]"
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>সকল নোটিশ দেখুন ({notices.filter((n) => n.isPublished).length})</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('exams-results')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#FBBF24]"
+                >
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>পরীক্ষার রুটিন ও রেজাল্ট</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPortalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#1E293B] px-3.5 py-2 text-xs font-semibold text-[#F59E0B] transition-colors hover:border-[#F59E0B] hover:bg-[#334155]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>সকল নোটিশ দেখুন ({notices.filter((n) => n.isPublished).length})</span>
+                </button>
+              </div>
             </div>
 
             {publishedNotices.length === 0 ? (
@@ -497,7 +509,10 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
           </div>
         </section>
 
-        {/* 3. About & Heritage Section */}
+        {/* 3. Exam Routines & Results Section */}
+        <ExamsAndResultsSection />
+
+        {/* 4. About & Heritage Section */}
         <section
           id="about"
           className="border-t border-slate-800/80 bg-[#0F172A] py-20 sm:py-24"

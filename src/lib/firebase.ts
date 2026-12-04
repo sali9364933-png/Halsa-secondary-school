@@ -187,9 +187,18 @@ async function compressImageToDataUrl(
   }
 }
 
+export type SchoolUploadFolder =
+  | 'notices'
+  | 'activities'
+  | 'events'
+  | 'gallery'
+  | 'branding'
+  | 'routines'
+  | 'results';
+
 function tryUploadToFirebaseStorage(
   file: File,
-  folder: 'notices' | 'activities' | 'events' | 'gallery' | 'branding',
+  folder: SchoolUploadFolder,
   onProgress?: (pct: number) => void
 ): Promise<UploadResult> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._\-]/g, '_').slice(0, 100);
@@ -311,7 +320,7 @@ export function useResolvedMediaUrl(url?: string): string {
 
 export async function uploadSchoolFile(
   file: File,
-  folder: 'notices' | 'activities' | 'events' | 'gallery' | 'branding',
+  folder: SchoolUploadFolder,
   onProgress?: (pct: number) => void
 ): Promise<UploadResult> {
   if (!auth.currentUser) {

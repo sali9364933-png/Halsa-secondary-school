@@ -27,6 +27,8 @@ import {
   DEFAULT_ACTIVITIES,
   DEFAULT_CATEGORIES,
   DEFAULT_EVENTS,
+  DEFAULT_EXAM_RESULTS,
+  DEFAULT_EXAM_ROUTINES,
   DEFAULT_GALLERY,
   DEFAULT_NOTICES,
   DEFAULT_SCHOOL_INFO,
@@ -48,6 +50,8 @@ import {
   CategoryRecord,
   ContactMessageRecord,
   EventRecord,
+  ExamResultRecord,
+  ExamRoutineRecord,
   GalleryItemRecord,
   Language,
   NoticeRecord,
@@ -72,6 +76,8 @@ interface SchoolContextValue {
   schoolInfo: SchoolInfo;
   categories: CategoryRecord[];
   notices: NoticeRecord[];
+  examRoutines: ExamRoutineRecord[];
+  examResults: ExamResultRecord[];
   activities: ActivityRecord[];
   events: EventRecord[];
   gallery: GalleryItemRecord[];
@@ -120,6 +126,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   const [dbSchoolInfo, setDbSchoolInfo] = useState<SchoolInfo | null>(null);
   const [dbCategories, setDbCategories] = useState<CategoryRecord[] | null>(null);
   const [dbNotices, setDbNotices] = useState<NoticeRecord[] | null>(null);
+  const [dbExamRoutines, setDbExamRoutines] = useState<ExamRoutineRecord[] | null>(null);
+  const [dbExamResults, setDbExamResults] = useState<ExamResultRecord[] | null>(null);
   const [dbActivities, setDbActivities] = useState<ActivityRecord[] | null>(null);
   const [dbEvents, setDbEvents] = useState<EventRecord[] | null>(null);
   const [dbGallery, setDbGallery] = useState<GalleryItemRecord[] | null>(null);
@@ -256,6 +264,14 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       ? collection(db, 'gallery')
       : query(collection(db, 'gallery'), where('isPublished', '==', true));
 
+    const routinesRef = isSuperAdmin
+      ? collection(db, 'examRoutines')
+      : query(collection(db, 'examRoutines'), where('isPublished', '==', true));
+
+    const resultsRef = isSuperAdmin
+      ? collection(db, 'examResults')
+      : query(collection(db, 'examResults'), where('isPublished', '==', true));
+
     const unsubNotices = onSnapshot(
       noticesRef,
       (snap) => {
@@ -275,6 +291,44 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
         setDbNotices(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'notices')
+    );
+
+    const unsubRoutines = onSnapshot(
+      routinesRef,
+      (snap) => {
+        const items = snap.docs
+          .map((d) => {
+            const raw = d.data() as Omit<ExamRoutineRecord, 'id'>;
+            return {
+              id: d.id,
+              ...raw,
+              scheduleRows: Array.isArray(raw.scheduleRows) ? raw.scheduleRows : [],
+              attachmentUrl: replaceLegacyImageUrl(raw.attachmentUrl),
+            };
+          })
+          .sort((a, b) => (b.publishedDate || '').localeCompare(a.publishedDate || ''));
+        setDbExamRoutines(items);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'examRoutines')
+    );
+
+    const unsubResults = onSnapshot(
+      resultsRef,
+      (snap) => {
+        const items = snap.docs
+          .map((d) => {
+            const raw = d.data() as Omit<ExamResultRecord, 'id'>;
+            return {
+              id: d.id,
+              ...raw,
+              studentRows: Array.isArray(raw.studentRows) ? raw.studentRows : [],
+              attachmentUrl: replaceLegacyImageUrl(raw.attachmentUrl),
+            };
+          })
+          .sort((a, b) => (b.publishedDate || '').localeCompare(a.publishedDate || ''));
+        setDbExamResults(items);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'examResults')
     );
 
     const unsubActivities = onSnapshot(
@@ -333,6 +387,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
 
     return () => {
       unsubNotices();
+      unsubRoutines();
+      unsubResults();
       unsubActivities();
       unsubEvents();
       unsubGallery();
@@ -529,6 +585,53 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
           });
         }
 
+        for (const routine of DEFAULT_EXAM_ROUTINES) {
+          if (skipped.has(routine.id)) continue;
+          batch.set(doc(db, 'examRoutines', routine.id), {
+            titleEn: routine.titleEn,
+            titleBn: routine.titleBn || '',
+            examName: routine.examName,
+            classLevel: routine.classLevel,
+            academicYear: routine.academicYear,
+            publishedDate: routine.publishedDate,
+            instructionsEn: routine.instructionsEn || '',
+            instructionsBn: routine.instructionsBn || '',
+            scheduleRows: routine.scheduleRows || [],
+            attachmentUrl: routine.attachmentUrl || '',
+            attachmentName: routine.attachmentName || '',
+            attachmentStoragePath: '',
+            attachmentType: routine.attachmentType,
+            isPublished: routine.isPublished,
+            authorId: uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        for (const res of DEFAULT_EXAM_RESULTS) {
+          if (skipped.has(res.id)) continue;
+          batch.set(doc(db, 'examResults', res.id), {
+            titleEn: res.titleEn,
+            titleBn: res.titleBn || '',
+            examName: res.examName,
+            classLevel: res.classLevel,
+            academicYear: res.academicYear,
+            publishedDate: res.publishedDate,
+            passRate: res.passRate || '',
+            summaryEn: res.summaryEn || '',
+            summaryBn: res.summaryBn || '',
+            studentRows: res.studentRows || [],
+            attachmentUrl: res.attachmentUrl || '',
+            attachmentName: res.attachmentName || '',
+            attachmentStoragePath: '',
+            attachmentType: res.attachmentType,
+            isPublished: res.isPublished,
+            authorId: uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
         try {
           await batch.commit();
         } catch (err) {
@@ -603,6 +706,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     schoolInfoExistsInDb ||
     (dbCategories && dbCategories.length > 0) ||
     (dbNotices && dbNotices.length > 0) ||
+    (dbExamRoutines && dbExamRoutines.length > 0) ||
+    (dbExamResults && dbExamResults.length > 0) ||
     (dbActivities && dbActivities.length > 0) ||
     (dbEvents && dbEvents.length > 0) ||
     (dbGallery && dbGallery.length > 0);
@@ -614,6 +719,12 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   const notices = hasAnyLiveContent
     ? dbNotices ?? []
     : DEFAULT_NOTICES.filter((n) => !dismissedDefaultIds.has(n.id));
+  const examRoutines = hasAnyLiveContent
+    ? dbExamRoutines ?? []
+    : DEFAULT_EXAM_ROUTINES.filter((r) => !dismissedDefaultIds.has(r.id));
+  const examResults = hasAnyLiveContent
+    ? dbExamResults ?? []
+    : DEFAULT_EXAM_RESULTS.filter((r) => !dismissedDefaultIds.has(r.id));
   const activities = hasAnyLiveContent
     ? dbActivities ?? []
     : DEFAULT_ACTIVITIES.filter((a) => !dismissedDefaultIds.has(a.id));
@@ -641,6 +752,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       schoolInfo,
       categories,
       notices,
+      examRoutines,
+      examResults,
       activities,
       events,
       gallery,
@@ -666,6 +779,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       schoolInfo,
       categories,
       notices,
+      examRoutines,
+      examResults,
       activities,
       events,
       gallery,

@@ -190,11 +190,62 @@
         "dataUrl": { "type": "string", "minLength": 10, "maxLength": 960000 },
         "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"] },
         "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
-        "folder": { "type": "string", "enum": ["notices", "activities", "events", "gallery", "branding"] },
+        "folder": { "type": "string", "enum": ["notices", "activities", "events", "gallery", "branding", "routines", "results"] },
         "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["dataUrl", "mimeType", "fileName", "folder", "authorId", "createdAt"]
+    },
+    "ExamRoutine": {
+      "title": "ExamRoutine",
+      "description": "Published or draft examination routine/timetable controlled by school administrators.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleBn": { "type": "string", "maxLength": 240 },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classLevel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "instructionsEn": { "type": "string", "maxLength": 3000 },
+        "instructionsBn": { "type": "string", "maxLength": 3000 },
+        "scheduleRows": { "type": "array", "description": "Up to 30 subject exam schedule entries" },
+        "attachmentUrl": { "type": "string", "maxLength": 2048 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentStoragePath": { "type": "string", "maxLength": 512 },
+        "attachmentType": { "type": "string", "enum": ["none", "pdf", "image"] },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "examName", "classLevel", "academicYear", "publishedDate", "attachmentType", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Published or draft examination result sheet and searchable student result rows controlled by administrators.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleBn": { "type": "string", "maxLength": 240 },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classLevel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "passRate": { "type": "string", "maxLength": 32 },
+        "summaryEn": { "type": "string", "maxLength": 3000 },
+        "summaryBn": { "type": "string", "maxLength": 3000 },
+        "studentRows": { "type": "array", "description": "Up to 100 student roll/GPA/grade records without private contact PII" },
+        "attachmentUrl": { "type": "string", "maxLength": 2048 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentStoragePath": { "type": "string", "maxLength": 512 },
+        "attachmentType": { "type": "string", "enum": ["none", "pdf", "image"] },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "examName", "classLevel", "academicYear", "publishedDate", "attachmentType", "isPublished", "authorId", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -233,6 +284,14 @@
     "/media/{mediaId}": {
       "schema": { "$ref": "#/entities/MediaAsset" },
       "description": "Uploaded school images and PDF attachments."
+    },
+    "/examRoutines/{routineId}": {
+      "schema": { "$ref": "#/entities/ExamRoutine" },
+      "description": "Examination timetables and attached routine documents."
+    },
+    "/examResults/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Published examination results and searchable roll records."
     }
   }
 }

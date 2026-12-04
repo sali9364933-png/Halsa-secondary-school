@@ -257,9 +257,78 @@ service cloud.firestore {
         && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 960000
         && data.mimeType is string && data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
         && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
-        && data.folder is string && data.folder in ['notices', 'activities', 'events', 'gallery', 'branding']
+        && data.folder is string && data.folder in ['notices', 'activities', 'events', 'gallery', 'branding', 'routines', 'results']
         && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
         && data.createdAt is timestamp;
+    }
+
+    function isValidExamRoutine(data) {
+      return data.keys().hasAll([
+          'titleEn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'attachmentType', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleBn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'instructionsEn', 'instructionsBn', 'scheduleRows',
+          'attachmentUrl', 'attachmentName', 'attachmentStoragePath', 'attachmentType',
+          'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 240
+        && isOptString(data, 'titleBn', 240)
+        && data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 120
+        && data.classLevel is string && data.classLevel.size() >= 1 && data.classLevel.size() <= 80
+        && data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 16
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 32
+        && isOptString(data, 'instructionsEn', 3000)
+        && isOptString(data, 'instructionsBn', 3000)
+        && (!('scheduleRows' in data) || (
+          data.scheduleRows is list &&
+          data.scheduleRows.size() <= 30 &&
+          (data.scheduleRows.size() == 0 || data.scheduleRows[0] is map)
+        ))
+        && isOptString(data, 'attachmentUrl', 2048)
+        && isOptString(data, 'attachmentName', 255)
+        && isOptString(data, 'attachmentStoragePath', 512)
+        && data.attachmentType is string && data.attachmentType in ['none', 'pdf', 'image']
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExamResult(data) {
+      return data.keys().hasAll([
+          'titleEn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'attachmentType', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleBn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'passRate', 'summaryEn', 'summaryBn', 'studentRows',
+          'attachmentUrl', 'attachmentName', 'attachmentStoragePath', 'attachmentType',
+          'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 240
+        && isOptString(data, 'titleBn', 240)
+        && data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 120
+        && data.classLevel is string && data.classLevel.size() >= 1 && data.classLevel.size() <= 80
+        && data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 16
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 32
+        && isOptString(data, 'passRate', 32)
+        && isOptString(data, 'summaryEn', 3000)
+        && isOptString(data, 'summaryBn', 3000)
+        && (!('studentRows' in data) || (
+          data.studentRows is list &&
+          data.studentRows.size() <= 100 &&
+          (data.studentRows.size() == 0 || data.studentRows[0] is map)
+        ))
+        && isOptString(data, 'attachmentUrl', 2048)
+        && isOptString(data, 'attachmentName', 255)
+        && isOptString(data, 'attachmentStoragePath', 512)
+        && data.attachmentType is string && data.attachmentType in ['none', 'pdf', 'image']
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // -------------------------------------------------------------------------
@@ -438,6 +507,54 @@ service cloud.firestore {
         && isAdmin();
       allow update: if false;
       allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /examRoutines/{routineId} {
+      allow get: if isValidId(routineId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(routineId)
+        && isValidExamRoutine(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(routineId)
+        && isValidExamRoutine(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleBn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'instructionsEn', 'instructionsBn', 'scheduleRows',
+          'attachmentUrl', 'attachmentName', 'attachmentStoragePath', 'attachmentType',
+          'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(routineId) && isAdmin();
+    }
+
+    match /examResults/{resultId} {
+      allow get: if isValidId(resultId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(resultId)
+        && isValidExamResult(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(resultId)
+        && isValidExamResult(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleBn', 'examName', 'classLevel', 'academicYear',
+          'publishedDate', 'passRate', 'summaryEn', 'summaryBn', 'studentRows',
+          'attachmentUrl', 'attachmentName', 'attachmentStoragePath', 'attachmentType',
+          'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(resultId) && isAdmin();
     }
   }
 }

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import {
+  Award,
   Bell,
   Calendar,
+  CalendarClock,
   FileText,
   Images,
+  Search,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -25,13 +28,19 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
   onOpenAdmin,
   onSelectNotice,
 }) => {
-  const { notices, activities, gallery, schoolInfo } = useSchool();
+  const { notices, examRoutines, examResults, activities, gallery, schoolInfo } =
+    useSchool();
   const resolvedLogoUrl = useResolvedMediaUrl(schoolInfo.logoUrl);
-  const [tab, setTab] = useState<'notices' | 'schedule' | 'gallery'>('notices');
+  const [tab, setTab] = useState<
+    'notices' | 'routines' | 'results' | 'schedule' | 'gallery'
+  >('notices');
+  const [rollQuery, setRollQuery] = useState('');
 
   if (!open) return null;
 
   const publishedNotices = notices.filter((n) => n.isPublished);
+  const publishedRoutines = examRoutines.filter((r) => r.isPublished);
+  const publishedResults = examResults.filter((r) => r.isPublished);
   const dailyRoutine = activities.filter(
     (a) => a.isPublished && a.section === 'daily'
   );
@@ -87,7 +96,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
           </div>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-800 px-6 py-3">
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 px-6 py-3">
           <button
             type="button"
             onClick={() => setTab('notices')}
@@ -99,6 +108,30 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
           >
             <Bell className="h-3.5 w-3.5" />
             Notice Board ({publishedNotices.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('routines')}
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              tab === 'routines'
+                ? 'bg-[#F59E0B] text-[#0F172A]'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <CalendarClock className="h-3.5 w-3.5" />
+            Exam Routine ({publishedRoutines.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('results')}
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              tab === 'results'
+                ? 'bg-[#F59E0B] text-[#0F172A]'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <Award className="h-3.5 w-3.5" />
+            Results ({publishedResults.length})
           </button>
           <button
             type="button"
@@ -158,6 +191,149 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                   </button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {tab === 'routines' && (
+            <div className="space-y-4">
+              {publishedRoutines.length === 0 ? (
+                <p className="text-sm text-slate-400">
+                  বর্তমানে কোনো প্রকাশিত পরীক্ষার রুটিন নেই।
+                </p>
+              ) : (
+                publishedRoutines.map((r) => (
+                  <div
+                    key={r.id}
+                    className="rounded-xl border border-slate-700/60 bg-[#334155]/30 p-4 space-y-3"
+                  >
+                    <div>
+                      <div className="font-mono text-xs text-[#F59E0B]">
+                        {r.classLevel} · {r.examName} · {r.publishedDate}
+                      </div>
+                      <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">
+                        {r.titleBn || r.titleEn}
+                      </h3>
+                    </div>
+                    {r.scheduleRows.length > 0 && (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-700 text-slate-400 font-mono">
+                              <th className="py-2 pr-3">তারিখ</th>
+                              <th className="py-2 pr-3">সময়</th>
+                              <th className="py-2 pr-3">বিষয়</th>
+                              <th className="py-2">কক্ষ</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800">
+                            {r.scheduleRows.map((row, idx) => (
+                              <tr key={idx}>
+                                <td className="py-2 pr-3 font-mono text-[#FBBF24]">
+                                  {row.examDate}
+                                </td>
+                                <td className="py-2 pr-3 font-mono text-slate-300">
+                                  {row.timeSlot}
+                                </td>
+                                <td className="py-2 pr-3 font-semibold text-white">
+                                  {row.subject}
+                                </td>
+                                <td className="py-2 text-slate-300">
+                                  {row.roomOrShift || '—'}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {tab === 'results' && (
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={rollQuery}
+                  onChange={(e) => setRollQuery(e.target.value)}
+                  placeholder="রোল নম্বর বা শিক্ষার্থীর নাম দিয়ে খুঁজুন..."
+                  className="w-full rounded-xl border border-slate-700 bg-[#1E293B] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-400 focus:border-[#F59E0B] focus:outline-none"
+                />
+              </div>
+
+              {publishedResults.length === 0 ? (
+                <p className="text-sm text-slate-400">
+                  বর্তমানে কোনো প্রকাশিত পরীক্ষার রেজাল্ট নেই।
+                </p>
+              ) : (
+                publishedResults.map((res) => {
+                  const q = rollQuery.trim().toLowerCase();
+                  const rows = q
+                    ? res.studentRows.filter(
+                        (row) =>
+                          row.roll.toLowerCase().includes(q) ||
+                          row.studentName.toLowerCase().includes(q)
+                      )
+                    : res.studentRows;
+
+                  return (
+                    <div
+                      key={res.id}
+                      className="rounded-xl border border-slate-700/60 bg-[#334155]/30 p-4 space-y-3"
+                    >
+                      <div>
+                        <div className="font-mono text-xs text-[#F59E0B]">
+                          {res.classLevel} · {res.examName}
+                          {res.passRate ? ` · পাশের হার ${res.passRate}` : ''}
+                        </div>
+                        <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">
+                          {res.titleBn || res.titleEn}
+                        </h3>
+                      </div>
+                      {rows.length > 0 && (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left text-xs border-collapse">
+                            <thead>
+                              <tr className="border-b border-slate-700 text-slate-400 font-mono">
+                                <th className="py-2 pr-3">রোল</th>
+                                <th className="py-2 pr-3">নাম</th>
+                                <th className="py-2 pr-3">জিপিএ</th>
+                                <th className="py-2 pr-3">গ্রেড</th>
+                                <th className="py-2">ফলাফল</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-800">
+                              {rows.map((row, idx) => (
+                                <tr key={idx}>
+                                  <td className="py-2 pr-3 font-mono font-bold text-[#FBBF24]">
+                                    {row.roll}
+                                  </td>
+                                  <td className="py-2 pr-3 font-semibold text-white">
+                                    {row.studentName}
+                                  </td>
+                                  <td className="py-2 pr-3 font-mono text-white">
+                                    {row.gpa || '—'}
+                                  </td>
+                                  <td className="py-2 pr-3 font-mono text-amber-300">
+                                    {row.grade || '—'}
+                                  </td>
+                                  <td className="py-2 text-emerald-300">
+                                    {row.status}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           )}
 
