@@ -1,0 +1,454 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helpers (Phase 3: Primitives)
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Zero-DB-read Super Admin check (safe for allow list)
+    function isSuperAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'asbcompany24@gmail.com';
+    }
+
+    // Relational Admin check (for single-doc get, create, update, delete)
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Phase 4: Anti-Update-Gap Helpers)
+    // -------------------------------------------------------------------------
+    function isValidSchoolInfo(data) {
+      return data.keys().hasAll(['schoolNameEn', 'schoolNameBn', 'establishedYear', 'updatedAt'])
+        && data.keys().hasOnly([
+          'schoolNameEn', 'schoolNameBn', 'establishedYear', 'eiin',
+          'mottoEn', 'mottoBn', 'logoUrl', 'heroImageUrl',
+          'heroSubtitleEn', 'heroSubtitleBn',
+          'welcomeTitleEn', 'welcomeTitleBn', 'welcomeMessageEn', 'welcomeMessageBn',
+          'headteacherNameEn', 'headteacherNameBn', 'headteacherTitleEn', 'headteacherTitleBn', 'headteacherPhotoUrl',
+          'aboutEn', 'aboutBn', 'historyIntroEn', 'historyIntroBn', 'historyMilestones',
+          'addressEn', 'addressBn', 'phone', 'email', 'officeHoursEn', 'officeHoursBn',
+          'statsStudents', 'statsTeachers', 'statsPassRate', 'statsFoundedYear',
+          'updatedAt'
+        ])
+        && data.schoolNameEn is string && data.schoolNameEn.size() >= 2 && data.schoolNameEn.size() <= 160
+        && data.schoolNameBn is string && data.schoolNameBn.size() >= 2 && data.schoolNameBn.size() <= 160
+        && data.establishedYear is string && data.establishedYear.size() >= 4 && data.establishedYear.size() <= 10
+        && isOptString(data, 'eiin', 32)
+        && isOptString(data, 'mottoEn', 240)
+        && isOptString(data, 'mottoBn', 240)
+        && isOptString(data, 'logoUrl', 2048)
+        && isOptString(data, 'heroImageUrl', 2048)
+        && isOptString(data, 'heroSubtitleEn', 400)
+        && isOptString(data, 'heroSubtitleBn', 400)
+        && isOptString(data, 'welcomeTitleEn', 200)
+        && isOptString(data, 'welcomeTitleBn', 200)
+        && isOptString(data, 'welcomeMessageEn', 4000)
+        && isOptString(data, 'welcomeMessageBn', 4000)
+        && isOptString(data, 'headteacherNameEn', 140)
+        && isOptString(data, 'headteacherNameBn', 140)
+        && isOptString(data, 'headteacherTitleEn', 140)
+        && isOptString(data, 'headteacherTitleBn', 140)
+        && isOptString(data, 'headteacherPhotoUrl', 2048)
+        && isOptString(data, 'aboutEn', 5000)
+        && isOptString(data, 'aboutBn', 5000)
+        && isOptString(data, 'historyIntroEn', 4000)
+        && isOptString(data, 'historyIntroBn', 4000)
+        && (!('historyMilestones' in data) || (
+          data.historyMilestones is list &&
+          data.historyMilestones.size() <= 20 &&
+          (data.historyMilestones.size() == 0 || data.historyMilestones[0] is map)
+        ))
+        && isOptString(data, 'addressEn', 300)
+        && isOptString(data, 'addressBn', 300)
+        && isOptString(data, 'phone', 64)
+        && isOptString(data, 'email', 160)
+        && isOptString(data, 'officeHoursEn', 160)
+        && isOptString(data, 'officeHoursBn', 160)
+        && isOptString(data, 'statsStudents', 24)
+        && isOptString(data, 'statsTeachers', 24)
+        && isOptString(data, 'statsPassRate', 24)
+        && isOptString(data, 'statsFoundedYear', 12)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'addedBy', 'createdAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isOptString(data, 'displayName', 120)
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['nameEn', 'nameBn', 'slug', 'scope', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['nameEn', 'nameBn', 'slug', 'scope', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 80
+        && data.nameBn is string && data.nameBn.size() >= 1 && data.nameBn.size() <= 80
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9_\\-]+$')
+        && data.scope is string && data.scope in ['notice', 'activity', 'gallery']
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll([
+          'titleEn', 'category', 'publishedDate', 'attachmentType',
+          'isPinned', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleBn', 'summaryEn', 'summaryBn', 'contentEn', 'contentBn',
+          'category', 'publishedDate', 'attachmentUrl', 'attachmentName',
+          'attachmentStoragePath', 'attachmentType', 'isPinned', 'isPublished',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 240
+        && isOptString(data, 'titleBn', 240)
+        && isOptString(data, 'summaryEn', 600)
+        && isOptString(data, 'summaryBn', 600)
+        && isOptString(data, 'contentEn', 10000)
+        && isOptString(data, 'contentBn', 10000)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 32
+        && isOptString(data, 'attachmentUrl', 2048)
+        && isOptString(data, 'attachmentName', 255)
+        && isOptString(data, 'attachmentStoragePath', 512)
+        && data.attachmentType is string && data.attachmentType in ['none', 'pdf', 'image']
+        && data.isPinned is bool
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll([
+          'section', 'category', 'titleEn', 'descriptionEn',
+          'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'section', 'category', 'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'activityDate', 'timeSlot', 'imageUrl', 'imageStoragePath', 'videoUrl',
+          'badgeTextEn', 'badgeTextBn', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.section is string && data.section in ['educational', 'daily', 'national', 'cultural', 'sports', 'achievement']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 240
+        && isOptString(data, 'titleBn', 240)
+        && data.descriptionEn is string && data.descriptionEn.size() >= 1 && data.descriptionEn.size() <= 6000
+        && isOptString(data, 'descriptionBn', 6000)
+        && isOptString(data, 'activityDate', 32)
+        && isOptString(data, 'timeSlot', 80)
+        && isOptString(data, 'imageUrl', 2048)
+        && isOptString(data, 'imageStoragePath', 512)
+        && isOptString(data, 'videoUrl', 2048)
+        && isOptString(data, 'badgeTextEn', 80)
+        && isOptString(data, 'badgeTextBn', 80)
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'titleEn', 'descriptionEn', 'eventDate', 'category',
+          'isFeatured', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'eventDate', 'eventTime', 'venueEn', 'venueBn', 'category',
+          'imageUrl', 'imageStoragePath', 'videoUrl', 'isFeatured', 'isPublished',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 240
+        && isOptString(data, 'titleBn', 240)
+        && data.descriptionEn is string && data.descriptionEn.size() >= 1 && data.descriptionEn.size() <= 6000
+        && isOptString(data, 'descriptionBn', 6000)
+        && data.eventDate is string && data.eventDate.size() >= 4 && data.eventDate.size() <= 32
+        && isOptString(data, 'eventTime', 64)
+        && isOptString(data, 'venueEn', 200)
+        && isOptString(data, 'venueBn', 200)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isOptString(data, 'imageUrl', 2048)
+        && isOptString(data, 'imageStoragePath', 512)
+        && isOptString(data, 'videoUrl', 2048)
+        && data.isFeatured is bool
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'titleEn', 'category', 'eventDate', 'imageUrl',
+          'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'category', 'eventDate', 'imageUrl', 'storagePath', 'videoUrl',
+          'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200
+        && isOptString(data, 'titleBn', 200)
+        && isOptString(data, 'descriptionEn', 1500)
+        && isOptString(data, 'descriptionBn', 1500)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.eventDate is string && data.eventDate.size() >= 4 && data.eventDate.size() <= 32
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 2048
+        && isOptString(data, 'storagePath', 512)
+        && isOptString(data, 'videoUrl', 2048)
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['senderName', 'senderEmail', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['senderName', 'senderEmail', 'senderPhone', 'subject', 'message', 'status', 'createdAt'])
+        && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+        && data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160
+        && isOptString(data, 'senderPhone', 40)
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 200
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 4000
+        && data.status is string && data.status in ['unread', 'read']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['dataUrl', 'mimeType', 'fileName', 'folder', 'authorId', 'createdAt'])
+        && data.keys().hasOnly(['dataUrl', 'mimeType', 'fileName', 'folder', 'authorId', 'createdAt'])
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 960000
+        && data.mimeType is string && data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && data.folder is string && data.folder in ['notices', 'activities', 'events', 'gallery', 'branding']
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Startup connection check path
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // School Settings (Public read of schoolInfo only; Admin write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'schoolInfo';
+      allow list: if false;
+      allow create: if isValidId(settingId)
+        && settingId == 'schoolInfo'
+        && isValidSchoolInfo(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(settingId)
+        && settingId == 'schoolInfo'
+        && isValidSchoolInfo(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // Authorized Administrators
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isSuperAdmin() || (isVerifiedUser() && request.auth.uid == uid));
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(uid)
+        && isValidAdminUser(incoming(), uid)
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isSuperAdmin();
+      allow update: if isValidId(uid)
+        && isValidAdminUser(incoming(), uid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().addedBy == existing().addedBy
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email'])
+        && isSuperAdmin();
+      allow delete: if isValidId(uid) && isSuperAdmin();
+    }
+
+    // Categories (Public taxonomy read; Admin write)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if resource.data.scope in ['notice', 'activity', 'gallery'] || isSuperAdmin();
+      allow create: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nameEn', 'nameBn', 'slug', 'scope', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Notices (Public published read; Admin full CRUD)
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleBn', 'summaryEn', 'summaryBn', 'contentEn', 'contentBn',
+          'category', 'publishedDate', 'attachmentUrl', 'attachmentName',
+          'attachmentStoragePath', 'attachmentType', 'isPinned', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(noticeId) && isAdmin();
+    }
+
+    // Activities (Educational, Daily, National, Cultural, Sports, Achievement)
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(activityId)
+        && isValidActivity(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(activityId)
+        && isValidActivity(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'section', 'category', 'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'activityDate', 'timeSlot', 'imageUrl', 'imageStoragePath', 'videoUrl',
+          'badgeTextEn', 'badgeTextBn', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(activityId) && isAdmin();
+    }
+
+    // Events
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(eventId)
+        && isValidEvent(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(eventId)
+        && isValidEvent(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'eventDate', 'eventTime', 'venueEn', 'venueBn', 'category',
+          'imageUrl', 'imageStoragePath', 'videoUrl', 'isFeatured', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Photo Gallery
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow create: if isValidId(itemId)
+        && isValidGalleryItem(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(itemId)
+        && isValidGalleryItem(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn',
+          'category', 'eventDate', 'imageUrl', 'storagePath', 'videoUrl',
+          'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Contact Messages (Public submit; Admin-only read/update/delete)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'unread'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && isAdmin();
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create: if isValidId(mediaId)
+        && isValidMediaAsset(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+  }
+}

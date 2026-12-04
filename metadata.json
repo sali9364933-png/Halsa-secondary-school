@@ -1,0 +1,6 @@
+{
+  "name": "Halsa Secondary School (হালসা মাধ্যমিক বিদ্যালয়)",
+  "description": "Official bilingual website and administration portal for Halsa Secondary School, established in 1970.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

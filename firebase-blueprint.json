@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "SchoolInfo": {
+      "title": "SchoolInfo",
+      "description": "Public institutional profile, history milestones, headteacher message, and contact information for Halsa Secondary School.",
+      "type": "object",
+      "properties": {
+        "schoolNameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "schoolNameBn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "establishedYear": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "eiin": { "type": "string", "maxLength": 32 },
+        "mottoEn": { "type": "string", "maxLength": 240 },
+        "mottoBn": { "type": "string", "maxLength": 240 },
+        "logoUrl": { "type": "string", "maxLength": 2048 },
+        "heroImageUrl": { "type": "string", "maxLength": 2048 },
+        "heroSubtitleEn": { "type": "string", "maxLength": 400 },
+        "heroSubtitleBn": { "type": "string", "maxLength": 400 },
+        "welcomeTitleEn": { "type": "string", "maxLength": 200 },
+        "welcomeTitleBn": { "type": "string", "maxLength": 200 },
+        "welcomeMessageEn": { "type": "string", "maxLength": 4000 },
+        "welcomeMessageBn": { "type": "string", "maxLength": 4000 },
+        "headteacherNameEn": { "type": "string", "maxLength": 140 },
+        "headteacherNameBn": { "type": "string", "maxLength": 140 },
+        "headteacherTitleEn": { "type": "string", "maxLength": 140 },
+        "headteacherTitleBn": { "type": "string", "maxLength": 140 },
+        "headteacherPhotoUrl": { "type": "string", "maxLength": 2048 },
+        "aboutEn": { "type": "string", "maxLength": 5000 },
+        "aboutBn": { "type": "string", "maxLength": 5000 },
+        "historyIntroEn": { "type": "string", "maxLength": 4000 },
+        "historyIntroBn": { "type": "string", "maxLength": 4000 },
+        "historyMilestones": { "type": "array", "description": "Up to 20 chronological milestones" },
+        "addressEn": { "type": "string", "maxLength": 300 },
+        "addressBn": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 160 },
+        "officeHoursEn": { "type": "string", "maxLength": 160 },
+        "officeHoursBn": { "type": "string", "maxLength": 160 },
+        "statsStudents": { "type": "string", "maxLength": 24 },
+        "statsTeachers": { "type": "string", "maxLength": 24 },
+        "statsPassRate": { "type": "string", "maxLength": 24 },
+        "statsFoundedYear": { "type": "string", "maxLength": 12 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolNameEn", "schoolNameBn", "establishedYear", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized school administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Taxonomy category for notices, activities, and gallery items.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameBn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "scope": { "type": "string", "enum": ["notice", "activity", "gallery"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameBn", "slug", "scope", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official school notice with optional PDF or image attachment and pinning support.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleBn": { "type": "string", "maxLength": 240 },
+        "summaryEn": { "type": "string", "maxLength": 600 },
+        "summaryBn": { "type": "string", "maxLength": 600 },
+        "contentEn": { "type": "string", "maxLength": 10000 },
+        "contentBn": { "type": "string", "maxLength": 10000 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "attachmentUrl": { "type": "string", "maxLength": 2048 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "attachmentStoragePath": { "type": "string", "maxLength": 512 },
+        "attachmentType": { "type": "string", "enum": ["none", "pdf", "image"] },
+        "isPinned": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "category", "publishedDate", "attachmentType", "isPinned", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "School activity, educational program, daily routine, national day celebration, cultural program, sports activity, or achievement.",
+      "type": "object",
+      "properties": {
+        "section": { "type": "string", "enum": ["educational", "daily", "national", "cultural", "sports", "achievement"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleBn": { "type": "string", "maxLength": 240 },
+        "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "descriptionBn": { "type": "string", "maxLength": 6000 },
+        "activityDate": { "type": "string", "maxLength": 32 },
+        "timeSlot": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "imageStoragePath": { "type": "string", "maxLength": 512 },
+        "videoUrl": { "type": "string", "maxLength": 2048 },
+        "badgeTextEn": { "type": "string", "maxLength": 80 },
+        "badgeTextBn": { "type": "string", "maxLength": 80 },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["section", "category", "titleEn", "descriptionEn", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "SchoolEvent": {
+      "title": "SchoolEvent",
+      "description": "Upcoming or past school event with venue, date, optional image, and optional video link.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleBn": { "type": "string", "maxLength": 240 },
+        "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "descriptionBn": { "type": "string", "maxLength": 6000 },
+        "eventDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "eventTime": { "type": "string", "maxLength": 64 },
+        "venueEn": { "type": "string", "maxLength": 200 },
+        "venueBn": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "imageStoragePath": { "type": "string", "maxLength": 512 },
+        "videoUrl": { "type": "string", "maxLength": 2048 },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "descriptionEn", "eventDate", "category", "isFeatured", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photo gallery item with optional video link and Firebase Storage path.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleBn": { "type": "string", "maxLength": 200 },
+        "descriptionEn": { "type": "string", "maxLength": 1500 },
+        "descriptionBn": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "eventDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "storagePath": { "type": "string", "maxLength": 512 },
+        "videoUrl": { "type": "string", "maxLength": 2048 },
+        "isPublished": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "category", "eventDate", "imageUrl", "isPublished", "authorId", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Inquiry submitted by a visitor through the public Contact Us page.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "senderPhone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["unread", "read"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "senderEmail", "subject", "message", "status", "createdAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Uploaded image or PDF data URL stored in Firestore for reliable cross-session persistence.",
+      "type": "object",
+      "properties": {
+        "dataUrl": { "type": "string", "minLength": 10, "maxLength": 960000 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "folder": { "type": "string", "enum": ["notices", "activities", "events", "gallery", "branding"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dataUrl", "mimeType", "fileName", "folder", "authorId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolInfo" },
+      "description": "Public school profile and configuration document (/settings/schoolInfo)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator registry."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic categories for notices, activities, and gallery."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Official school notices and attachments."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Educational, daily, national, cultural, sports, and achievement entries."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/SchoolEvent" },
+      "description": "School events calendar and video highlights."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Photo gallery items and event video links."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public visitor contact inquiries (admin-read only)."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded school images and PDF attachments."
+    }
+  }
+}
