@@ -413,18 +413,18 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 </button>
               </div>
 
-              {/* Clean inline emblem inspection controls */}
+              {/* Clean inline 3D stream inspection controls */}
               <div className="mt-10 border-t border-blue-200/80 pt-5">
                 <div className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
-                  Interactive 3D Emblem Focus
+                  Interactive 3D Streams · বিজ্ঞান · মানবিক · ব্যবসায় শিক্ষা
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {(
                     [
-                      { id: 'overview', label: 'Full Crest' },
-                      { id: 'globe', label: 'Global Vision' },
-                      { id: 'cap', label: 'Graduation' },
-                      { id: 'book', label: 'Scholarship' },
+                      { id: 'overview', label: 'সকল বিভাগ (All)' },
+                      { id: 'science', label: 'সাইন্স (Science)' },
+                      { id: 'arts', label: 'আর্টস (Arts)' },
+                      { id: 'commerce', label: 'কমার্স (Commerce)' },
                     ] as { id: EmblemFocus; label: string }[]
                   ).map((item) => (
                     <button
@@ -447,10 +447,13 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             {/* Right Interactive Three.js WebGL Stage */}
             <div className="lg:col-span-6 relative">
               <div className="relative h-[360px] sm:h-[440px] lg:h-[540px] w-full">
-                <AcademicEmblemCanvas focusTarget={emblemFocus} />
+                <AcademicEmblemCanvas
+                  focusTarget={emblemFocus}
+                  onSelectFocus={setEmblemFocus}
+                />
               </div>
               <p className="mt-2 text-center font-mono text-[11px] text-slate-500">
-                Move cursor to tilt · Scroll to explore campus sections
+                বিভাগ বেছে নিতে ৩ডি মডেলে ক্লিক করুন · Science · Arts · Commerce
               </p>
             </div>
           </div>
