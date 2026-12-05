@@ -64,6 +64,7 @@ export interface AdminUserRecord {
   id?: string;
   uid: string;
   email: string;
+  username?: string;
   displayName?: string;
   addedBy: string;
   createdAt?: Timestamp;

@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { CheckCircle2, MailOpen, Plus, Trash2, UserCheck } from 'lucide-react';
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  MailOpen,
+  Plus,
+  Trash2,
+  User,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react';
 import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { useSchool } from '../../context/SchoolContext';
 import { UI_COPY } from '../../i18n/translations';
@@ -181,8 +192,18 @@ export const AdminMessagesManager: React.FC = () => {
 };
 
 export const AdminUsersManager: React.FC = () => {
-  const { lang, admins, isSuperAdmin } = useSchool();
+  const { lang, admins, isSuperAdmin, createAdminAccount } = useSchool();
   const t = UI_COPY[lang];
+
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [newDisplayName, setNewDisplayName] = useState('');
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [createResult, setCreateResult] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   const [uidInput, setUidInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
@@ -192,6 +213,24 @@ export const AdminUsersManager: React.FC = () => {
   const [deleteTarget, setDeleteTarget] = useState<AdminUserRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleCreateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth.currentUser || !isSuperAdmin || creatingAccount) return;
+    setCreateResult(null);
+    setCreatingAccount(true);
+    try {
+      const res = await createAdminAccount(newEmail, newPassword, newDisplayName);
+      setCreateResult(res);
+      if (res.ok) {
+        setNewEmail('');
+        setNewPassword('');
+        setNewDisplayName('');
+      }
+    } finally {
+      setCreatingAccount(false);
+    }
+  };
 
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,11 +316,102 @@ export const AdminUsersManager: React.FC = () => {
 
       {isSuperAdmin && (
         <form
+          onSubmit={handleCreateAccount}
+          className="bg-white border border-[#DBEAFE] p-5 space-y-4"
+        >
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-[#0F294D] flex items-center gap-2">
+              <UserPlus className="w-4 h-4 text-[#1D4ED8]" />
+              <span>{t.admin.createAccountTitle}</span>
+            </h3>
+            <p className="text-xs text-neutral-500">{t.admin.createAccountDesc}</p>
+          </div>
+
+          {createResult && (
+            <div
+              className={`p-3 border text-xs leading-relaxed ${
+                createResult.ok
+                  ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1E3A8A]'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {createResult.message}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="relative">
+              <User className="w-3.5 h-3.5 text-[#1D4ED8]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                required
+                placeholder={
+                  lang === 'bn'
+                    ? 'ইউজারনেম (যেমন: teacher1) বা ইমেইল'
+                    : 'Username (e.g. teacher1) or Email'
+                }
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 border border-[#DBEAFE] text-xs focus:border-[#1D4ED8] focus:outline-none"
+              />
+            </div>
+
+            <div className="relative">
+              <Lock className="w-3.5 h-3.5 text-[#1D4ED8]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type={showNewPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                placeholder={t.admin.passwordPlaceholder}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full pl-8 pr-8 py-2 border border-[#DBEAFE] text-xs focus:border-[#1D4ED8] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((p) => !p)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-neutral-500 hover:text-[#1D4ED8] cursor-pointer"
+                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+              >
+                {showNewPassword ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
+
+            <input
+              type="text"
+              placeholder={t.admin.staffNameLabel}
+              value={newDisplayName}
+              onChange={(e) => setNewDisplayName(e.target.value)}
+              className="px-3 py-2 border border-[#DBEAFE] text-xs focus:border-[#1D4ED8] focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={creatingAccount}
+            className="px-4 py-2 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>
+              {creatingAccount
+                ? t.admin.creatingAccount
+                : t.admin.createAccountBtn}
+            </span>
+          </button>
+        </form>
+      )}
+
+      {isSuperAdmin && (
+        <form
           onSubmit={handleAddAdmin}
           className="bg-white border border-[#DBEAFE] p-5 space-y-4"
         >
           <h3 className="text-sm font-bold text-[#0F294D]">
-            Authorize Secondary Admin by Firebase UID
+            Authorize Existing User by Firebase UID
           </h3>
           {errorMsg && (
             <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-800">
@@ -328,7 +458,7 @@ export const AdminUsersManager: React.FC = () => {
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="border-b border-[#DBEAFE] bg-[#F8FBFF] text-xs font-mono text-neutral-600">
-              <th className="py-3 px-4">Email</th>
+              <th className="py-3 px-4">Username / Email</th>
               <th className="py-3 px-4">Name</th>
               <th className="py-3 px-4">UID</th>
               <th className="py-3 px-4 text-right">Action</th>
@@ -344,7 +474,13 @@ export const AdminUsersManager: React.FC = () => {
             ) : (
               admins.map((a) => (
                 <tr key={a.uid}>
-                  <td className="py-3 px-4 text-xs font-semibold">{a.email}</td>
+                  <td className="py-3 px-4 text-xs font-semibold">
+                    {a.username ? (
+                      <span className="font-mono text-[#1D4ED8]">{a.username}</span>
+                    ) : (
+                      a.email
+                    )}
+                  </td>
                   <td className="py-3 px-4 text-xs">{a.displayName || '—'}</td>
                   <td className="py-3 px-4 text-xs font-mono text-neutral-500">
                     {a.uid}

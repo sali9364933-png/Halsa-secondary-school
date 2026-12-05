@@ -9,8 +9,13 @@ import React, {
 } from 'react';
 import {
   User,
+  getRedirectResult,
   onAuthStateChanged,
+  reload,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import {
@@ -20,6 +25,7 @@ import {
   onSnapshot,
   query,
   serverTimestamp,
+  setDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
@@ -36,9 +42,12 @@ import {
   replaceLegacyImageUrl,
 } from '../data/defaultSchoolData';
 import {
+  ADMIN_USERNAME_DOMAIN,
+  FIREBASE_PROJECT_ID,
   OperationType,
   SUPER_ADMIN_EMAIL,
   auth,
+  createSecondaryAdminAccount,
   db,
   googleProvider,
   handleFirestoreError,
@@ -69,7 +78,17 @@ interface SchoolContextValue {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   authError: string | null;
+  authNotice: string | null;
+  clearAuthFeedback: () => void;
   signInWithGoogle: () => Promise<void>;
+  signInWithPassword: (identifier: string, password: string) => Promise<boolean>;
+  createAdminAccount: (
+    email: string,
+    password: string,
+    displayName?: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  resendVerificationEmail: () => Promise<boolean>;
+  refreshAuthSession: () => Promise<void>;
   signOutAdmin: () => Promise<void>;
 
   loadingData: boolean;
@@ -123,6 +142,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   const [schoolInfoExistsInDb, setSchoolInfoExistsInDb] = useState(false);
   const [dbSchoolInfo, setDbSchoolInfo] = useState<SchoolInfo | null>(null);
@@ -147,6 +167,17 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     void testConnection();
+    void getRedirectResult(auth).catch((err) => {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError(
+          `ডোমেইন (${host}) অনুমোদিত নয়। Firebase Console (${FIREBASE_PROJECT_ID}) → Authentication → Settings → Authorized domains-এ "${host}" যোগ করুন।`
+        );
+      } else if (err instanceof Error && err.message) {
+        setAuthError(err.message);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -173,14 +204,10 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       setIsSuperAdmin(false);
-      if (emailVerified) {
-        try {
-          const adminDoc = await getDoc(doc(db, 'admins', nextUser.uid));
-          setIsAdmin(adminDoc.exists());
-        } catch {
-          setIsAdmin(false);
-        }
-      } else {
+      try {
+        const adminDoc = await getDoc(doc(db, 'admins', nextUser.uid));
+        setIsAdmin(adminDoc.exists());
+      } catch {
         setIsAdmin(false);
       }
       setAuthReady(true);
@@ -463,18 +490,259 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [authReady, isSuperAdmin]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const clearAuthFeedback = useCallback(() => {
     setAuthError(null);
+    setAuthNotice(null);
+  }, []);
+
+  const resolveAdminEmail = (identifier: string): string => {
+    const trimmed = identifier.trim();
+    if (!trimmed) return '';
+    const superLocalPart = SUPER_ADMIN_EMAIL.split('@')[0].toLowerCase();
+    if (!trimmed.includes('@')) {
+      const lower = trimmed.toLowerCase();
+      if (lower === superLocalPart) {
+        return SUPER_ADMIN_EMAIL;
+      }
+      if (/^[a-z0-9._\-]{3,40}$/.test(lower)) {
+        return `${lower}@${ADMIN_USERNAME_DOMAIN}`;
+      }
+      return '';
+    }
+    return trimmed;
+  };
+
+  const formatPasswordAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+      return `Firebase Console (${FIREBASE_PROJECT_ID}) → Authentication → Sign-in method-এ গিয়ে আগে Email/Password অপশনটি Enable করুন।`;
+    }
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found'
+    ) {
+      return 'ইউজারনেম/ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
+    }
+    if (code === 'auth/invalid-email') {
+      return 'অনুগ্রহ করে সঠিক ইমেইল বা ইউজারনেম লিখুন।';
+    }
+    if (code === 'auth/email-already-in-use') {
+      return 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড রয়েছে।';
+    }
+    if (code === 'auth/weak-password') {
+      return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    }
+    if (code === 'auth/too-many-requests') {
+      return 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    }
+    return err instanceof Error ? err.message : 'Sign in failed';
+  };
+
+  const evaluateUserAuthorization = useCallback(async (targetUser: User | null) => {
+    if (!targetUser) {
+      setIsAdmin(false);
+      setIsSuperAdmin(false);
+      return;
+    }
+    const emailVerified = targetUser.emailVerified === true;
+    const superAdminMatch =
+      emailVerified &&
+      (targetUser.email || '').toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+
+    if (superAdminMatch) {
+      setIsSuperAdmin(true);
+      setIsAdmin(true);
+      return;
+    }
+
+    setIsSuperAdmin(false);
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign in failed';
-      setAuthError(msg);
-      throw err;
+      const adminDoc = await getDoc(doc(db, 'admins', targetUser.uid));
+      setIsAdmin(adminDoc.exists());
+    } catch {
+      setIsAdmin(false);
     }
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
+    setAuthNotice(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          const rMsg =
+            redirectErr instanceof Error ? redirectErr.message : 'Sign in failed';
+          setAuthError(rMsg);
+          return;
+        }
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError(
+          `ডোমেইন (${host}) অনুমোদিত নয়। Firebase Console (${FIREBASE_PROJECT_ID}) → Authentication → Settings → Authorized domains-এ "${host}" যোগ করুন অথবা Email/Password দিয়ে লগইন করুন।`
+        );
+        return;
+      }
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthError('লগইন পপ-আপ বন্ধ করা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+        return;
+      }
+      const msg = err instanceof Error ? err.message : 'Sign in failed';
+      setAuthError(msg);
+    }
+  }, []);
+
+  const signInWithPassword = useCallback(
+    async (identifier: string, password: string): Promise<boolean> => {
+      setAuthError(null);
+      setAuthNotice(null);
+      const email = resolveAdminEmail(identifier);
+      if (!email || !email.includes('@')) {
+        setAuthError('অনুগ্রহ করে সঠিক ইমেইল বা ইউজারনেম দিন।');
+        return false;
+      }
+      if (!password || password.length < 6) {
+        setAuthError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+        return false;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        return true;
+      } catch (err) {
+        setAuthError(formatPasswordAuthError(err));
+        return false;
+      }
+    },
+    []
+  );
+
+  const createAdminAccount = useCallback(
+    async (
+      rawIdentifier: string,
+      password: string,
+      displayName?: string
+    ): Promise<{ ok: boolean; message: string }> => {
+      if (!auth.currentUser || !isSuperAdmin) {
+        return {
+          ok: false,
+          message: 'শুধুমাত্র সুপার অ্যাডমিন নতুন অ্যাডমিন যুক্ত করতে পারবেন।',
+        };
+      }
+      const trimmed = rawIdentifier.trim();
+      if (!trimmed) {
+        return {
+          ok: false,
+          message: 'অনুগ্রহ করে একটি ইউজারনেম বা ইমেইল ঠিকানা দিন।',
+        };
+      }
+
+      const superLocalPart = SUPER_ADMIN_EMAIL.split('@')[0].toLowerCase();
+      let username = '';
+      let authEmail = trimmed;
+      let isUsernameOnly = false;
+
+      if (!trimmed.includes('@')) {
+        const lower = trimmed.toLowerCase();
+        if (lower === superLocalPart) {
+          return {
+            ok: false,
+            message: 'এই ইউজারনেমটি সুপার অ্যাডমিনের জন্য সংরক্ষিত। অন্য একটি ইউজারনেম দিন।',
+          };
+        }
+        if (!/^[a-z0-9._\-]{3,40}$/.test(lower)) {
+          return {
+            ok: false,
+            message: 'ইউজারনেম কমপক্ষে ৩ অক্ষরের হতে হবে এবং শুধুমাত্র ইংরেজি অক্ষর, সংখ্যা, ডট (.), _ বা - ব্যবহার করা যাবে।',
+          };
+        }
+        username = lower;
+        authEmail = `${lower}@${ADMIN_USERNAME_DOMAIN}`;
+        isUsernameOnly = true;
+      } else if (trimmed.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
+        return {
+          ok: false,
+          message: 'সুপার অ্যাডমিন ইমেইল আগে থেকেই অনুমোদিত।',
+        };
+      }
+
+      if (!password || password.length < 6) {
+        return {
+          ok: false,
+          message: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+        };
+      }
+      try {
+        const created = await createSecondaryAdminAccount(
+          authEmail,
+          password,
+          !isUsernameOnly
+        );
+        await setDoc(doc(db, 'admins', created.uid), {
+          uid: created.uid,
+          email: created.email,
+          ...(username ? { username } : {}),
+          displayName: (displayName || '').trim().slice(0, 120),
+          addedBy: auth.currentUser.uid,
+          createdAt: serverTimestamp(),
+        });
+        return {
+          ok: true,
+          message: isUsernameOnly
+            ? `নতুন অ্যাডমিন যুক্ত হয়েছে! ইউজারনেম: "${username}" — এখন এই ইউজারনেম ও পাসওয়ার্ড দিয়ে সরাসরি সাইন ইন করা যাবে।`
+            : `নতুন অ্যাডমিন (${created.email}) যুক্ত হয়েছে এবং এই ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করা যাবে।`,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          message: formatPasswordAuthError(err),
+        };
+      }
+    },
+    [isSuperAdmin]
+  );
+
+  const resendVerificationEmail = useCallback(async (): Promise<boolean> => {
+    setAuthError(null);
+    setAuthNotice(null);
+    if (!auth.currentUser) return false;
+    try {
+      await sendEmailVerification(auth.currentUser);
+      setAuthNotice(
+        `${auth.currentUser.email} ঠিকানায় ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করার পর নিচের "ভেরিফাই সম্পন্ন হয়েছে" বাটনে চাপ দিন।`
+      );
+      return true;
+    } catch (err) {
+      setAuthError(formatPasswordAuthError(err));
+      return false;
+    }
+  }, []);
+
+  const refreshAuthSession = useCallback(async () => {
+    setAuthError(null);
+    if (!auth.currentUser) return;
+    try {
+      await reload(auth.currentUser);
+      await auth.currentUser.getIdToken(true);
+      const refreshed = auth.currentUser;
+      setUser(refreshed);
+      await evaluateUserAuthorization(refreshed);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Could not refresh session.'
+      );
+    }
+  }, [evaluateUserAuthorization]);
+
   const signOutAdmin = useCallback(async () => {
+    setAuthError(null);
+    setAuthNotice(null);
     await signOut(auth);
   }, []);
 
@@ -769,7 +1037,13 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       isAdmin,
       isSuperAdmin,
       authError,
+      authNotice,
+      clearAuthFeedback,
       signInWithGoogle,
+      signInWithPassword,
+      createAdminAccount,
+      resendVerificationEmail,
+      refreshAuthSession,
       signOutAdmin,
       loadingData,
       schoolInfoExistsInDb,
@@ -797,7 +1071,13 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       isAdmin,
       isSuperAdmin,
       authError,
+      authNotice,
+      clearAuthFeedback,
       signInWithGoogle,
+      signInWithPassword,
+      createAdminAccount,
+      resendVerificationEmail,
+      refreshAuthSession,
       signOutAdmin,
       loadingData,
       schoolInfoExistsInDb,

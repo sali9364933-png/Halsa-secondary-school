@@ -6,21 +6,28 @@ import {
   Calendar,
   CalendarClock,
   ClipboardList,
+  Eye,
+  EyeOff,
   FileText,
   FolderTree,
   Image as ImageIcon,
   LayoutDashboard,
+  Lock,
   LogOut,
   Mail,
+  MailCheck,
   Menu,
+  RefreshCw,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  User,
   Users,
   X,
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { UI_COPY, pickText } from '../../i18n/translations';
+import { ADMIN_USERNAME_DOMAIN } from '../../lib/firebase';
 import { SchoolCrest } from '../SchoolCrest';
 import { AdminActivitiesManager } from './AdminActivitiesManager';
 import { AdminAdmissionsManager } from './AdminAdmissionsManager';
@@ -53,7 +60,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
     isAdmin,
     isSuperAdmin,
     authError,
+    authNotice,
     signInWithGoogle,
+    signInWithPassword,
+    resendVerificationEmail,
+    refreshAuthSession,
     signOutAdmin,
     schoolInfo,
     contactMessages,
@@ -63,6 +74,42 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await signInWithPassword(identifier, password);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await resendVerificationEmail();
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleRefreshSession = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await refreshAuthSession();
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   // Loading Auth Gate
   if (!authReady) {
@@ -97,8 +144,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           </button>
         </div>
 
-        <div className="max-w-md w-full mx-auto bg-white text-[#0F294D] border border-[#DBEAFE] p-8 space-y-6">
-          <div className="flex items-center gap-4 border-b border-[#EFF6FF] pb-5">
+        <div className="max-w-md w-full mx-auto bg-white text-[#0F294D] border border-[#DBEAFE] p-7 sm:p-8 space-y-5 my-6">
+          <div className="flex items-center gap-4 border-b border-[#EFF6FF] pb-4">
             <SchoolCrest logoUrl={schoolInfo.logoUrl} size={48} />
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-[#1D4ED8]">
@@ -114,33 +161,200 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <h2 className="text-lg font-bold text-[#0F294D]">
               {t.admin.loginHeading}
             </h2>
-            <p className="text-sm text-neutral-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
               {t.admin.loginSub}
             </p>
           </div>
 
           {authError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-800">
+            <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed">
               {authError}
             </div>
           )}
 
+          {authNotice && (
+            <div className="p-3 bg-[#EFF6FF] border border-[#93C5FD] text-xs text-[#1E3A8A] leading-relaxed">
+              {authNotice}
+            </div>
+          )}
+
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-username-email"
+                className="block text-xs font-semibold text-[#0F294D]"
+              >
+                {t.admin.usernameEmailLabel}
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-[#1D4ED8]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="admin-username-email"
+                  type="text"
+                  autoComplete="username"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={t.admin.usernameEmailPlaceholder}
+                  required
+                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#F8FBFF] border border-[#DBEAFE] focus:border-[#1D4ED8] focus:bg-white focus:outline-none text-[#0F294D]"
+                />
+              </div>
+              <p className="text-[11px] text-neutral-500">
+                {t.admin.usernameHint}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-semibold text-[#0F294D]"
+              >
+                {t.admin.passwordLabel}
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#1D4ED8]/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t.admin.passwordPlaceholder}
+                  required
+                  minLength={6}
+                  className="w-full pl-9 pr-10 py-2.5 text-sm bg-[#F8FBFF] border border-[#DBEAFE] focus:border-[#1D4ED8] focus:bg-white focus:outline-none text-[#0F294D]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-neutral-500 hover:text-[#1D4ED8] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="w-full py-3 px-5 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Lock className="w-4 h-4" />
+              <span>{t.admin.signInPasswordBtn}</span>
+            </button>
+          </form>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#DBEAFE]" />
+            <span className="shrink mx-3 text-[11px] font-mono uppercase text-neutral-400">
+              {t.admin.orDivider}
+            </span>
+            <div className="flex-grow border-t border-[#DBEAFE]" />
+          </div>
+
           <button
             type="button"
+            disabled={authBusy}
             onClick={() => void signInWithGoogle()}
-            className="w-full py-3 px-5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-5 bg-[#F8FBFF] hover:bg-[#EFF6FF] border border-[#DBEAFE] hover:border-[#1D4ED8] disabled:opacity-60 text-[#0F294D] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4 text-[#1D4ED8]" />
             <span>{t.admin.signInGoogle}</span>
           </button>
         </div>
 
         <div className="text-center text-xs text-white/50 font-mono">
           {schoolInfo.schoolNameEn} · Est. {schoolInfo.establishedYear}
+        </div>
+      </div>
+    );
+  }
+
+  // Authenticated via real email (Google/Email) without admin doc yet & email not verified
+  if (
+    !isAdmin &&
+    !user.emailVerified &&
+    !(user.email || '').endsWith(`@${ADMIN_USERNAME_DOMAIN}`)
+  ) {
+    return (
+      <div className="min-h-screen bg-[#F8FBFF] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-white border border-[#DBEAFE] p-8 space-y-5">
+          <div className="flex items-center gap-3 text-[#1D4ED8]">
+            <MailCheck className="w-6 h-6 shrink-0" />
+            <h1 className="text-lg font-bold text-[#0F294D]">
+              {t.admin.verifyTitle}
+            </h1>
+          </div>
+          <p className="text-sm text-neutral-600 leading-relaxed">
+            {t.admin.verifyDesc}
+          </p>
+          <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-1.5 text-xs font-mono">
+            <div>
+              <span className="text-neutral-500">Email: </span>
+              <span className="text-[#0F294D] font-semibold">{user.email}</span>
+            </div>
+            <div>
+              <span className="text-neutral-500">{t.admin.yourUid}: </span>
+              <span className="text-[#0F294D] break-all select-all">
+                {user.uid}
+              </span>
+            </div>
+          </div>
+
+          {authError && (
+            <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed">
+              {authError}
+            </div>
+          )}
+
+          {authNotice && (
+            <div className="p-3 bg-[#EFF6FF] border border-[#93C5FD] text-xs text-[#1E3A8A] leading-relaxed">
+              {authNotice}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={() => void handleRefreshSession()}
+              className="px-4 py-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{t.admin.refreshVerifyBtn}</span>
+            </button>
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={() => void handleResendVerification()}
+              className="px-4 py-2.5 border border-[#1D4ED8] text-[#1D4ED8] hover:bg-[#EFF6FF] disabled:opacity-60 text-xs font-semibold cursor-pointer"
+            >
+              {t.admin.sendVerifyBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => void signOutAdmin()}
+              className="px-4 py-2.5 border border-[#DBEAFE] text-xs font-semibold text-[#0F294D] cursor-pointer"
+            >
+              {t.admin.signOut}
+            </button>
+            <button
+              type="button"
+              onClick={onExitAdmin}
+              className="px-4 py-2.5 border border-[#DBEAFE] text-xs font-semibold text-[#0F294D] cursor-pointer"
+            >
+              {t.admin.backToPublic}
+            </button>
+          </div>
         </div>
       </div>
     );

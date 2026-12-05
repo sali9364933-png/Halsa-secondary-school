@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getApps, initializeApp } from 'firebase/app';
+import {
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  getAuth,
+  inMemoryPersistence,
+  sendEmailVerification,
+  setPersistence,
+  signOut,
+} from 'firebase/auth';
 import {
   deleteDoc,
   doc,
@@ -31,7 +39,50 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const SUPER_ADMIN_EMAIL = 'asbcompany24@gmail.com';
+export const ADMIN_USERNAME_DOMAIN = 'admin.halsaschool.local';
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_MEDIA_PREFIX = 'firestore-media://';
+
+export async function createSecondaryAdminAccount(
+  email: string,
+  password: string,
+  sendVerification = true
+): Promise<{ uid: string; email: string; verificationSent: boolean }> {
+  const existing = getApps().find((a) => a.name === 'AdminAccountCreator');
+  const secondaryApp =
+    existing ?? initializeApp(firebaseConfig, 'AdminAccountCreator');
+  const secondaryAuth = getAuth(secondaryApp);
+  await setPersistence(secondaryAuth, inMemoryPersistence);
+
+  const cred = await createUserWithEmailAndPassword(
+    secondaryAuth,
+    email,
+    password
+  );
+  let verificationSent = false;
+  if (sendVerification) {
+    try {
+      await sendEmailVerification(cred.user);
+      verificationSent = true;
+    } catch {
+      verificationSent = false;
+    }
+  }
+
+  const created = {
+    uid: cred.user.uid,
+    email: cred.user.email || email,
+    verificationSent,
+  };
+
+  try {
+    await signOut(secondaryAuth);
+  } catch {
+    // Ignore secondary auth sign-out failure
+  }
+
+  return created;
+}
 
 export enum OperationType {
   CREATE = 'create',
