@@ -66,6 +66,7 @@ import {
   Language,
   NoticeRecord,
   SchoolInfo,
+  getNormalizedImageKey,
 } from '../types/school';
 
 interface SchoolContextValue {
@@ -164,6 +165,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   const dismissedIdsRef = useRef<Set<string>>(new Set());
   const existingDocIdsRef = useRef<Set<string>>(new Set());
   const autoSeedAttemptedRef = useRef(false);
+  const photoPackSyncAttemptedRef = useRef(false);
   const seedPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
@@ -794,11 +796,13 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
 
         const batch = writeBatch(db);
 
-        const { updatedAt: _u, ...infoPayload } = DEFAULT_SCHOOL_INFO;
-        batch.set(doc(db, 'settings', 'schoolInfo'), {
-          ...infoPayload,
-          updatedAt: serverTimestamp(),
-        });
+        if (!schoolInfoExistsInDb) {
+          const { updatedAt: _u, ...infoPayload } = DEFAULT_SCHOOL_INFO;
+          batch.set(doc(db, 'settings', 'schoolInfo'), {
+            ...infoPayload,
+            updatedAt: serverTimestamp(),
+          });
+        }
 
         for (const cat of DEFAULT_CATEGORIES) {
           if (skipped.has(cat.id)) continue;
@@ -960,7 +964,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       return seedPromiseRef.current;
     },
-    [isAdmin]
+    [isAdmin, schoolInfoExistsInDb]
   );
 
   const ensureSeeded = useCallback(
@@ -1015,6 +1019,170 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     dbGallery,
     dbCategories,
     seedDefaultDataToFirestore,
+  ]);
+
+  // One-time admin sync: add any missing photos from the 5-photo batch into gallery (without
+  // duplicating existing image keys) and clear cross-section duplicate default photos in
+  // notices, activities, and events so the same photo is never reused across multiple sections.
+  useEffect(() => {
+    const hasLiveDb =
+      schoolInfoExistsInDb ||
+      (dbCategories !== null && dbCategories.length > 0) ||
+      (dbNotices !== null && dbNotices.length > 0) ||
+      (dbActivities !== null && dbActivities.length > 0) ||
+      (dbEvents !== null && dbEvents.length > 0) ||
+      (dbGallery !== null && dbGallery.length > 0);
+
+    if (
+      !authReady ||
+      !isAdmin ||
+      loadingData ||
+      !hasLiveDb ||
+      dbGallery === null ||
+      dbActivities === null ||
+      dbEvents === null ||
+      dbNotices === null ||
+      photoPackSyncAttemptedRef.current
+    ) {
+      return;
+    }
+
+    const syncFlagKey = 'halsa_unique_photos_20261206_v2';
+    try {
+      if (typeof window !== 'undefined' && window.localStorage.getItem(syncFlagKey) === 'done') {
+        photoPackSyncAttemptedRef.current = true;
+        return;
+      }
+    } catch {
+      // ignore storage access issues
+    }
+
+    const targetGalleryIds = new Set([
+      'gal_discussion_assembly',
+      'gal_cricket_team',
+      'gal_cricket_match',
+      'gal_morning_assembly',
+      'gal_meritorious_honors',
+    ]);
+
+    const existingGalleryIds = new Set(dbGallery.map((g) => g.id));
+    const existingGalleryKeys = new Set(
+      dbGallery.map((g) => getNormalizedImageKey(g.imageUrl)).filter(Boolean)
+    );
+    const defaultGalleryKeys = new Set(
+      DEFAULT_GALLERY.map((g) => getNormalizedImageKey(g.imageUrl)).filter(Boolean)
+    );
+
+    const missingGallery = DEFAULT_GALLERY.filter((g) => {
+      if (!targetGalleryIds.has(g.id)) return false;
+      if (existingGalleryIds.has(g.id) || dismissedIdsRef.current.has(g.id)) return false;
+      const key = getNormalizedImageKey(g.imageUrl);
+      if (key && existingGalleryKeys.has(key)) return false;
+      return true;
+    });
+
+    const duplicateActivities = dbActivities.filter((a) => {
+      if (!a.id.startsWith('act_') || !a.imageUrl) return false;
+      const key = getNormalizedImageKey(a.imageUrl);
+      return Boolean(key && (existingGalleryKeys.has(key) || defaultGalleryKeys.has(key)));
+    });
+
+    const duplicateEvents = dbEvents.filter((evt) => {
+      if (!evt.id.startsWith('evt_') || !evt.imageUrl) return false;
+      const key = getNormalizedImageKey(evt.imageUrl);
+      return Boolean(key && (existingGalleryKeys.has(key) || defaultGalleryKeys.has(key)));
+    });
+
+    const duplicateNotices = dbNotices.filter((ntc) => {
+      if (ntc.id !== 'notice_victory_day_2026' || ntc.attachmentType !== 'image' || !ntc.attachmentUrl) {
+        return false;
+      }
+      const key = getNormalizedImageKey(ntc.attachmentUrl);
+      return Boolean(key && (existingGalleryKeys.has(key) || defaultGalleryKeys.has(key)));
+    });
+
+    photoPackSyncAttemptedRef.current = true;
+    if (
+      missingGallery.length === 0 &&
+      duplicateActivities.length === 0 &&
+      duplicateEvents.length === 0 &&
+      duplicateNotices.length === 0
+    ) {
+      try {
+        window.localStorage.setItem(syncFlagKey, 'done');
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+
+    const batch = writeBatch(db);
+    for (const item of missingGallery) {
+      batch.set(doc(db, 'gallery', item.id), {
+        titleEn: item.titleEn,
+        titleBn: item.titleBn || '',
+        descriptionEn: item.descriptionEn || '',
+        descriptionBn: item.descriptionBn || '',
+        category: item.category,
+        eventDate: item.eventDate,
+        imageUrl: item.imageUrl,
+        storagePath: '',
+        videoUrl: item.videoUrl || '',
+        isPublished: item.isPublished,
+        authorId: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    for (const act of duplicateActivities) {
+      batch.update(doc(db, 'activities', act.id), {
+        imageUrl: '',
+        imageStoragePath: '',
+        updatedAt: serverTimestamp(),
+      });
+    }
+    for (const evt of duplicateEvents) {
+      batch.update(doc(db, 'events', evt.id), {
+        imageUrl: '',
+        imageStoragePath: '',
+        updatedAt: serverTimestamp(),
+      });
+    }
+    for (const ntc of duplicateNotices) {
+      batch.update(doc(db, 'notices', ntc.id), {
+        attachmentUrl: '',
+        attachmentName: '',
+        attachmentStoragePath: '',
+        attachmentType: 'none',
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    void batch
+      .commit()
+      .then(() => {
+        try {
+          window.localStorage.setItem(syncFlagKey, 'done');
+        } catch {
+          // ignore
+        }
+      })
+      .catch((err) => {
+        handleFirestoreError(err, OperationType.WRITE, 'unique_photo_sync');
+      });
+  }, [
+    authReady,
+    isAdmin,
+    loadingData,
+    schoolInfoExistsInDb,
+    dbCategories,
+    dbNotices,
+    dbActivities,
+    dbEvents,
+    dbGallery,
   ]);
 
   // Keep track of live document IDs currently in Firestore so partial seeds never overwrite them

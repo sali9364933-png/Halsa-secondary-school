@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { useResolvedMediaUrl } from '../../lib/firebase';
-import { NoticeRecord } from '../../types/school';
+import { NoticeRecord, getNormalizedImageKey } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 
 interface StudentPortalModalProps {
@@ -44,7 +44,14 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
   const dailyRoutine = activities.filter(
     (a) => a.isPublished && a.section === 'daily'
   );
-  const publishedGallery = gallery.filter((g) => g.isPublished);
+  const seenGalleryKeys = new Set<string>();
+  const publishedGallery = gallery.filter((g) => {
+    if (!g.isPublished || !g.imageUrl) return false;
+    const key = getNormalizedImageKey(g.imageUrl);
+    if (key && seenGalleryKeys.has(key)) return false;
+    if (key) seenGalleryKeys.add(key);
+    return true;
+  });
 
   return (
     <div
@@ -341,12 +348,16 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
 
           {tab === 'schedule' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {dailyRoutine.map((item) => (
+              {dailyRoutine.map((item) => {
+                const showScheduleImage =
+                  Boolean(item.imageUrl) &&
+                  !seenGalleryKeys.has(getNormalizedImageKey(item.imageUrl));
+                return (
                 <div
                   key={item.id}
                   className="overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF]"
                 >
-                  {item.imageUrl && (
+                  {showScheduleImage && item.imageUrl && (
                     <div className="aspect-[16/9] bg-blue-50">
                       <ResilientImage
                         src={item.imageUrl}
@@ -368,7 +379,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                     </p>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

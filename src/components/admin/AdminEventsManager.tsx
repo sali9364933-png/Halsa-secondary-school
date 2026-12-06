@@ -21,12 +21,27 @@ import {
   handleFirestoreError,
   uploadSchoolFile,
 } from '../../lib/firebase';
-import { EventRecord, FIELD_LIMITS } from '../../types/school';
+import {
+  EventRecord,
+  FIELD_LIMITS,
+  findDuplicateImageUsage,
+} from '../../types/school';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
 export const AdminEventsManager: React.FC = () => {
-  const { lang, events, schoolInfoExistsInDb, ensureSeeded, dismissDefaultId } =
-    useSchool();
+  const {
+    lang,
+    schoolInfo,
+    gallery,
+    activities,
+    events,
+    notices,
+    examRoutines,
+    examResults,
+    schoolInfoExistsInDb,
+    ensureSeeded,
+    dismissDefaultId,
+  } = useSchool();
   const t = UI_COPY[lang];
 
   const [editing, setEditing] = useState<EventRecord | null>(null);
@@ -124,6 +139,21 @@ export const AdminEventsManager: React.FC = () => {
     if (!cleanTitle || !cleanDesc) {
       setErrorMsg('English title and description are required.');
       return;
+    }
+
+    const cleanImageUrl = imageUrl.trim().slice(0, FIELD_LIMITS.urlMax);
+    if (cleanImageUrl) {
+      const dup = findDuplicateImageUsage(
+        cleanImageUrl,
+        { schoolInfo, gallery, activities, events, notices, examRoutines, examResults },
+        { collection: 'events', id: editing?.id }
+      );
+      if (dup) {
+        setErrorMsg(
+          `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`
+        );
+        return;
+      }
     }
 
     setSaving(true);

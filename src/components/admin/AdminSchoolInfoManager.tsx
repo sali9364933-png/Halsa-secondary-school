@@ -15,7 +15,12 @@ import {
   DEFAULT_LOGO_URL,
   SCHOOL_PHOTOS,
 } from '../../data/defaultSchoolData';
-import { HistoryMilestone, SchoolInfo } from '../../types/school';
+import {
+  HistoryMilestone,
+  SchoolInfo,
+  findDuplicateImageUsage,
+  getNormalizedImageKey,
+} from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 import { SchoolCrest } from '../SchoolCrest';
 
@@ -26,7 +31,16 @@ function clampString(val: unknown, maxLen: number): string {
 }
 
 export const AdminSchoolInfoManager: React.FC = () => {
-  const { lang, schoolInfo } = useSchool();
+  const {
+    lang,
+    schoolInfo,
+    gallery,
+    activities,
+    events,
+    notices,
+    examRoutines,
+    examResults,
+  } = useSchool();
   const t = UI_COPY[lang];
 
   const [form, setForm] = useState<SchoolInfo>(schoolInfo);
@@ -154,6 +168,58 @@ export const AdminSchoolInfoManager: React.FC = () => {
             : 'Please enter a valid email address.',
       });
       return;
+    }
+
+    const logoKey = getNormalizedImageKey(form.logoUrl);
+    const heroKey = getNormalizedImageKey(form.heroImageUrl);
+    const headKey = getNormalizedImageKey(form.headteacherPhotoUrl);
+    if (
+      (logoKey && heroKey && logoKey === heroKey) ||
+      (logoKey && headKey && logoKey === headKey) ||
+      (heroKey && headKey && heroKey === headKey)
+    ) {
+      setFeedback({
+        type: 'error',
+        text:
+          lang === 'bn'
+            ? 'একই ছবি লোগো, ব্যানার এবং প্রধান শিক্ষকের ছবি হিসেবে একাধিক ক্ষেত্রে ব্যবহার করা যাবে না।'
+            : 'The same photo cannot be reused across logo, banner, and headteacher portrait.',
+      });
+      return;
+    }
+
+    const dataset = { gallery, activities, events, notices, examRoutines, examResults };
+    const checks: {
+      url: string;
+      changed: boolean;
+      collection: 'schoolInfo_logo' | 'schoolInfo_hero' | 'schoolInfo_headteacher';
+    }[] = [
+      {
+        url: form.logoUrl,
+        changed: logoKey !== getNormalizedImageKey(schoolInfo.logoUrl),
+        collection: 'schoolInfo_logo',
+      },
+      {
+        url: form.heroImageUrl,
+        changed: heroKey !== getNormalizedImageKey(schoolInfo.heroImageUrl),
+        collection: 'schoolInfo_hero',
+      },
+      {
+        url: form.headteacherPhotoUrl,
+        changed: headKey !== getNormalizedImageKey(schoolInfo.headteacherPhotoUrl),
+        collection: 'schoolInfo_headteacher',
+      },
+    ];
+    for (const chk of checks) {
+      if (!chk.changed || !chk.url.trim()) continue;
+      const dup = findDuplicateImageUsage(chk.url, dataset, { collection: chk.collection });
+      if (dup) {
+        setFeedback({
+          type: 'error',
+          text: `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`,
+        });
+        return;
+      }
     }
 
     setSaving(true);

@@ -16,6 +16,7 @@ import {
   ActivityRecord,
   ActivitySection,
   FIELD_LIMITS,
+  findDuplicateImageUsage,
 } from '../../types/school';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
@@ -31,7 +32,13 @@ const SECTIONS: ActivitySection[] = [
 export const AdminActivitiesManager: React.FC = () => {
   const {
     lang,
+    schoolInfo,
+    gallery,
     activities,
+    events,
+    notices,
+    examRoutines,
+    examResults,
     categories,
     schoolInfoExistsInDb,
     ensureSeeded,
@@ -147,6 +154,21 @@ export const AdminActivitiesManager: React.FC = () => {
     if (!cleanTitle || !cleanDesc) {
       setErrorMsg('English title and description are required.');
       return;
+    }
+
+    const cleanImageUrl = imageUrl.trim().slice(0, FIELD_LIMITS.urlMax);
+    if (cleanImageUrl) {
+      const dup = findDuplicateImageUsage(
+        cleanImageUrl,
+        { schoolInfo, gallery, activities, events, notices, examRoutines, examResults },
+        { collection: 'activities', id: editing?.id }
+      );
+      if (dup) {
+        setErrorMsg(
+          `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`
+        );
+        return;
+      }
     }
 
     setSaving(true);

@@ -88,7 +88,27 @@ export const AdminGalleryManager: React.FC = () => {
     const files = Array.from(e.target.files || []).filter((f) =>
       f.type.startsWith('image/')
     );
-    const items: BatchQueueItem[] = files.map((file) => ({
+    setActionError(null);
+    const existingKeys = new Set(
+      queue.map((q) => `${q.file.name}:${q.file.size}:${q.file.lastModified}`)
+    );
+    const uniqueFiles: File[] = [];
+    let skippedDupes = 0;
+    for (const file of files) {
+      const fKey = `${file.name}:${file.size}:${file.lastModified}`;
+      if (existingKeys.has(fKey)) {
+        skippedDupes += 1;
+        continue;
+      }
+      existingKeys.add(fKey);
+      uniqueFiles.push(file);
+    }
+    if (skippedDupes > 0) {
+      setActionError(
+        `একই ছবি (${skippedDupes}টি) পুনরায় কিউতে যোগ করা হয়নি।`
+      );
+    }
+    const items: BatchQueueItem[] = uniqueFiles.map((file) => ({
       file,
       previewUrl: URL.createObjectURL(file),
       titleEn: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
@@ -96,7 +116,9 @@ export const AdminGalleryManager: React.FC = () => {
       progress: 0,
       status: 'pending',
     }));
-    setQueue((prev) => [...prev, ...items]);
+    if (items.length > 0) {
+      setQueue((prev) => [...prev, ...items]);
+    }
     e.target.value = '';
   };
 

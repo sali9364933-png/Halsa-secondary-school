@@ -27,6 +27,7 @@ import {
   ExamResultRecord,
   FIELD_LIMITS,
   StudentResultRow,
+  findDuplicateImageUsage,
 } from '../../types/school';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
@@ -52,6 +53,12 @@ const EMPTY_STUDENT_ROW: StudentResultRow = {
 export const AdminExamResultManager: React.FC = () => {
   const {
     lang,
+    schoolInfo,
+    gallery,
+    activities,
+    events,
+    notices,
+    examRoutines,
     examResults,
     schoolInfoExistsInDb,
     ensureSeeded,
@@ -257,6 +264,20 @@ export const AdminExamResultManager: React.FC = () => {
           : 'image'
         : attachmentType
       : 'none';
+
+    if (cleanUrl && finalAttachmentType === 'image') {
+      const dup = findDuplicateImageUsage(
+        cleanUrl,
+        { schoolInfo, gallery, activities, events, notices, examRoutines, examResults },
+        { collection: 'examResults', id: editing?.id }
+      );
+      if (dup) {
+        setErrorMsg(
+          `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`
+        );
+        return;
+      }
+    }
 
     setSaving(true);
     const id = editing ? editing.id : generateSafeId('result');

@@ -325,6 +325,155 @@ export function isSafeAttachmentUrl(url?: string): boolean {
   return /^data:application\/pdf;base64,/i.test(url.trim());
 }
 
+const IMAGE_KEY_ALIASES: Record<string, string> = {
+  'fb_img_1796231038134_dd8ceeed.jpg': 'school_asset_dd8ceeed',
+  'step_333_media_1__1__dd8ceeed.jpg': 'school_asset_dd8ceeed',
+  'fb_img_1796230793636_8ffb3026.jpg': 'school_asset_8ffb3026',
+  'step_333_media_3_8ffb3026.jpg': 'school_asset_8ffb3026',
+  'fb_img_1796230855743_cce7c21d.jpg': 'school_asset_cce7c21d',
+  'step_333_media_4_cce7c21d.jpg': 'school_asset_cce7c21d',
+  'fb_img_1796230999791_b779cac9.jpg': 'school_asset_b779cac9',
+  'step_333_media_5_b779cac9.jpg': 'school_asset_b779cac9',
+  'fb_img_1796230817537_1597954a.jpg': 'school_asset_1597954a',
+  'step_348_media_0_1597954a.jpg': 'school_asset_1597954a',
+};
+
+export function getNormalizedImageKey(url?: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  const lower = trimmed.toLowerCase();
+
+  if (lower.startsWith('/assets/aistudio/')) {
+    const file = lower.split('/').pop()?.split('?')[0] || lower;
+    return IMAGE_KEY_ALIASES[file] || `/assets/aistudio/${file}`;
+  }
+  if (lower.includes('school_campus_hero')) {
+    return '/assets/aistudio/img_d0b8ff53-23ae-412e-864f-a2da476806e9_8eff8ed3.jpg';
+  }
+  if (lower.includes('school_science_lab')) {
+    return '/assets/aistudio/img_521f89c4-c56f-4abd-bc1c-7ebf28de8c5e_b8ad4b6c.jpg';
+  }
+  if (lower.includes('school_national_celebration')) {
+    return '/assets/aistudio/img_9a4087d6-87c9-4c45-8e13-e8a5cbc9d80a_8d4614f6.jpg';
+  }
+  if (lower.includes('school_cultural_program')) {
+    return '/assets/aistudio/img_b6935834-6441-439d-834f-b0c0ec06dab7_37ca3876.jpg';
+  }
+  if (lower.includes('school_sports_day')) {
+    return '/assets/aistudio/img_3c20f837-13fb-4fdd-b77c-92e0f14b80f4_f537dc1f.jpg';
+  }
+  if (lower.includes('headteacher_portrait')) {
+    return '/assets/aistudio/fb_img_1796230986678_0e7b9a9e.jpg';
+  }
+  if (lower.startsWith('data:')) {
+    return trimmed;
+  }
+  return trimmed.replace(/\/+$/, '');
+}
+
+export interface DuplicateImageUsage {
+  section: string;
+  itemTitle: string;
+}
+
+export function findDuplicateImageUsage(
+  candidateUrl: string | undefined,
+  dataset: {
+    schoolInfo?: SchoolInfo;
+    gallery?: GalleryItemRecord[];
+    activities?: ActivityRecord[];
+    events?: EventRecord[];
+    notices?: NoticeRecord[];
+    examRoutines?: ExamRoutineRecord[];
+    examResults?: ExamResultRecord[];
+  },
+  exclude?: {
+    collection:
+      | 'schoolInfo_logo'
+      | 'schoolInfo_hero'
+      | 'schoolInfo_headteacher'
+      | 'gallery'
+      | 'activities'
+      | 'events'
+      | 'notices'
+      | 'examRoutines'
+      | 'examResults';
+    id?: string;
+  }
+): DuplicateImageUsage | null {
+  const targetKey = getNormalizedImageKey(candidateUrl);
+  if (!targetKey) return null;
+
+  if (dataset.schoolInfo) {
+    if (
+      exclude?.collection !== 'schoolInfo_logo' &&
+      getNormalizedImageKey(dataset.schoolInfo.logoUrl) === targetKey
+    ) {
+      return { section: 'বিদ্যালয়ের লোগো', itemTitle: 'School Logo' };
+    }
+    if (
+      exclude?.collection !== 'schoolInfo_hero' &&
+      getNormalizedImageKey(dataset.schoolInfo.heroImageUrl) === targetKey
+    ) {
+      return { section: 'ক্যাম্পাস ব্যানার', itemTitle: 'Hero Banner' };
+    }
+    if (
+      exclude?.collection !== 'schoolInfo_headteacher' &&
+      getNormalizedImageKey(dataset.schoolInfo.headteacherPhotoUrl) === targetKey
+    ) {
+      return {
+        section: 'প্রধান শিক্ষকের ছবি',
+        itemTitle: dataset.schoolInfo.headteacherNameBn || dataset.schoolInfo.headteacherNameEn,
+      };
+    }
+  }
+
+  for (const g of dataset.gallery || []) {
+    if (exclude?.collection === 'gallery' && exclude.id === g.id) continue;
+    if (getNormalizedImageKey(g.imageUrl) === targetKey) {
+      return { section: 'ফটো গ্যালারি', itemTitle: g.titleBn || g.titleEn };
+    }
+  }
+
+  for (const a of dataset.activities || []) {
+    if (exclude?.collection === 'activities' && exclude.id === a.id) continue;
+    if (getNormalizedImageKey(a.imageUrl) === targetKey) {
+      return { section: 'কার্যক্রম', itemTitle: a.titleBn || a.titleEn };
+    }
+  }
+
+  for (const e of dataset.events || []) {
+    if (exclude?.collection === 'events' && exclude.id === e.id) continue;
+    if (getNormalizedImageKey(e.imageUrl) === targetKey) {
+      return { section: 'ইভেন্ট', itemTitle: e.titleBn || e.titleEn };
+    }
+  }
+
+  for (const n of dataset.notices || []) {
+    if (exclude?.collection === 'notices' && exclude.id === n.id) continue;
+    if (n.attachmentType === 'image' && getNormalizedImageKey(n.attachmentUrl) === targetKey) {
+      return { section: 'নোটিশ বোর্ড', itemTitle: n.titleBn || n.titleEn };
+    }
+  }
+
+  for (const r of dataset.examRoutines || []) {
+    if (exclude?.collection === 'examRoutines' && exclude.id === r.id) continue;
+    if (r.attachmentType === 'image' && getNormalizedImageKey(r.attachmentUrl) === targetKey) {
+      return { section: 'পরীক্ষার রুটিন', itemTitle: r.titleBn || r.titleEn };
+    }
+  }
+
+  for (const res of dataset.examResults || []) {
+    if (exclude?.collection === 'examResults' && exclude.id === res.id) continue;
+    if (res.attachmentType === 'image' && getNormalizedImageKey(res.attachmentUrl) === targetKey) {
+      return { section: 'পরীক্ষার রেজাল্ট', itemTitle: res.titleBn || res.titleEn };
+    }
+  }
+
+  return null;
+}
+
 export function getEmbedVideoUrl(url?: string): string | null {
   if (!url || !isSafeHttpUrl(url)) return null;
   try {

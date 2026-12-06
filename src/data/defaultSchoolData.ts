@@ -23,17 +23,17 @@ export const SCHOOL_PHOTOS = {
   headteacher:
     '/assets/aistudio/FB_IMG_1796230986678_0e7b9a9e.jpg',
   discussionAssembly:
-    '/assets/aistudio/FB_IMG_1796231038134_dd8ceeed.jpg',
+    '/assets/aistudio/step_333_media_1__1__dd8ceeed.jpg',
   facultyExcursion:
     '/assets/aistudio/FB_IMG_1796230710835_34779156.jpg',
   morningAssembly:
-    '/assets/aistudio/FB_IMG_1796230793636_8ffb3026.jpg',
+    '/assets/aistudio/step_333_media_3_8ffb3026.jpg',
   cricketTeam:
-    '/assets/aistudio/FB_IMG_1796230855743_cce7c21d.jpg',
+    '/assets/aistudio/step_333_media_4_cce7c21d.jpg',
   cricketMatch:
-    '/assets/aistudio/FB_IMG_1796230999791_b779cac9.jpg',
+    '/assets/aistudio/step_333_media_5_b779cac9.jpg',
   meritoriousStudents:
-    '/assets/aistudio/FB_IMG_1796230817537_1597954a.jpg',
+    '/assets/aistudio/step_348_media_0_1597954a.jpg',
   teachersTourMazar:
     '/assets/aistudio/FB_IMG_1796232379737_4b23cb9d.jpg',
   teachersTourRiver:
@@ -52,6 +52,11 @@ export function replaceLegacyImageUrl(url?: string): string {
   if (url.includes('school_cultural_program')) return SCHOOL_PHOTOS.prizeCeremony;
   if (url.includes('school_sports_day')) return SCHOOL_PHOTOS.march26Rally;
   if (url.includes('headteacher_portrait')) return SCHOOL_PHOTOS.headteacher;
+  if (url.includes('FB_IMG_1796231038134_dd8ceeed')) return SCHOOL_PHOTOS.discussionAssembly;
+  if (url.includes('FB_IMG_1796230793636_8ffb3026')) return SCHOOL_PHOTOS.morningAssembly;
+  if (url.includes('FB_IMG_1796230855743_cce7c21d')) return SCHOOL_PHOTOS.cricketTeam;
+  if (url.includes('FB_IMG_1796230999791_b779cac9')) return SCHOOL_PHOTOS.cricketMatch;
+  if (url.includes('FB_IMG_1796230817537_1597954a')) return SCHOOL_PHOTOS.meritoriousStudents;
   return url;
 }
 
@@ -66,7 +71,7 @@ export const DEFAULT_SCHOOL_INFO: SchoolInfo = {
   mottoEn: 'Knowledge · Discipline · Character Since 1970',
   mottoBn: 'জ্ঞান · শৃঙ্খলা · চরিত্র — স্থাপিত ১৯৭০',
   logoUrl: DEFAULT_LOGO_URL,
-  heroImageUrl: SCHOOL_PHOTOS.mainGate,
+  heroImageUrl: '',
   heroSubtitleEn:
     'Educating generations across Science, Humanities, and Business Studies with moral rigor, civic pride, and academic distinction for over five decades.',
   heroSubtitleBn:
@@ -201,9 +206,9 @@ export const DEFAULT_NOTICES: NoticeRecord[] = [
       'আগামী ১৬ ডিসেম্বর ২০২৬ মহান বিজয় দিবস যথাযোগ্য মর্যাদায় উদযাপন উপলক্ষে সকাল ০৭:৩০ মিনিটে বিদ্যালয় প্রাঙ্গণে সকল শিক্ষার্থী, শিক্ষক ও অভিভাবকদের উপস্থিত থাকার জন্য অনুরোধ করা হলো।',
     category: 'Holiday & Circular',
     publishedDate: '2026-11-28',
-    attachmentUrl: SCHOOL_PHOTOS.feb21Tribute,
-    attachmentName: 'School_National_Observance.jpg',
-    attachmentType: 'image',
+    attachmentUrl: '',
+    attachmentName: '',
+    attachmentType: 'none',
     isPinned: true,
     isPublished: true,
     authorId: 'system',
@@ -243,7 +248,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'মূল দ্বিতল একাডেমিক ভবনে ষষ্ঠ থেকে দশম শ্রেণি পর্যন্ত বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা শাখায় সুশৃঙ্খল ও মানসম্মত পাঠদান।',
     activityDate: '2026-11-18',
-    imageUrl: SCHOOL_PHOTOS.academicBuilding,
+    imageUrl: '',
     badgeTextEn: 'Academic Block',
     badgeTextBn: 'একাডেমিক ভবন',
     isPublished: true,
@@ -260,7 +265,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'শিক্ষার্থীদের যুক্তিবোধ ও বাগ্মিতা বিকাশের লক্ষ্যে প্রতি বৃহস্পতিবার বিকালে বাংলা ও ইংরেজি বিতর্ক অনুশীলন অনুষ্ঠিত হয়।',
     activityDate: '2026-11-10',
-    imageUrl: SCHOOL_PHOTOS.mainGate,
+    imageUrl: '',
     badgeTextEn: 'Weekly Club',
     badgeTextBn: 'সাপ্তাহিক ক্লাব',
     isPublished: true,
@@ -277,7 +282,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'বিদ্যালয় প্রাঙ্গণে পবিত্র ধর্মগ্রন্থ থেকে পাঠ, জাতীয় সংগীত, শপথ বাক্য পাঠ ও শরীরচর্চার মাধ্যমে দিনের কার্যক্রম শুরু হয়।',
     timeSlot: '09:30 AM – 09:55 AM',
-    imageUrl: SCHOOL_PHOTOS.morningAssembly,
+    imageUrl: '',
     badgeTextEn: 'Sun – Thu',
     badgeTextBn: 'রবি – বৃহঃ',
     isPublished: true,
@@ -310,7 +315,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'বিদ্যালয়ের প্রধান ফটক থেকে প্রভাতফেরি ও পুষ্পস্তবক অর্পণের মাধ্যমে ১৯৫২ সালের ভাষা শহিদদের প্রতি গভীর শ্রদ্ধা নিবেদন।',
     activityDate: '2026-02-21',
-    imageUrl: SCHOOL_PHOTOS.feb21Tribute,
+    imageUrl: '',
     badgeTextEn: '21 February',
     badgeTextBn: '২১শে ফেব্রুয়ারি',
     isPublished: true,
@@ -327,7 +332,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'মহান স্বাধীনতা ও জাতীয় দিবস উপলক্ষে স্কাউট দল, শিক্ষকবৃন্দ ও বীর মুক্তিযোদ্ধাদের অংশগ্রহণে বর্ণাঢ্য র‍্যালি, আলোচনা ও চিত্রাঙ্কন প্রতিযোগিতা।',
     activityDate: '2026-03-26',
-    imageUrl: SCHOOL_PHOTOS.march26Rally,
+    imageUrl: '',
     badgeTextEn: '26 March',
     badgeTextBn: '২৬শে মার্চ',
     isPublished: true,
@@ -344,7 +349,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'বিদ্যালয়ের শিক্ষকবৃন্দ ও শিক্ষার্থীদের অংশগ্রহণে ৭ই নভেম্বর জাতীয় বিপ্লব ও সংহতি দিবস উপলক্ষে আলোচনা সভা।',
     activityDate: '2026-11-07',
-    imageUrl: SCHOOL_PHOTOS.discussionAssembly,
+    imageUrl: '',
     badgeTextEn: '7 November',
     badgeTextBn: '৭ই নভেম্বর',
     isPublished: true,
@@ -361,7 +366,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'অতিথি ও শিক্ষকমণ্ডলীর উপস্থিতিতে কবিতা আবৃত্তি, চিত্রাঙ্কন, বিতর্ক ও সাংস্কৃতিক প্রতিযোগিতায় বিজয়ী শিক্ষার্থীদের মাঝে পুরস্কার বিতরণ।',
     activityDate: '2026-03-26',
-    imageUrl: SCHOOL_PHOTOS.prizeCeremony,
+    imageUrl: '',
     badgeTextEn: 'Prize Giving',
     badgeTextBn: 'পুরস্কার বিতরণ',
     isPublished: true,
@@ -378,7 +383,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'বিদ্যালয়ের শিক্ষকদের মধ্যে পারস্পরিক সৌহার্দ্য ও শিক্ষামূলক অভিজ্ঞতা বিনিময়ের লক্ষ্যে বার্ষিক শিক্ষা সফর ও মিলনমেলা।',
     activityDate: '2026-10-24',
-    imageUrl: SCHOOL_PHOTOS.facultyExcursion,
+    imageUrl: '',
     badgeTextEn: 'Faculty',
     badgeTextBn: 'শিক্ষকমণ্ডলী',
     isPublished: true,
@@ -395,7 +400,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'হালসা মাধ্যমিক বিদ্যালয়ের শিক্ষকমণ্ডলীর সিলেট চা বাগান, হযরত শাহপরাণ (রঃ) মাজার শরীফ এবং পাহাড়ি নদী ভ্রমণের আনন্দঘন মুহূর্ত।',
     activityDate: '2026-11-12',
-    imageUrl: SCHOOL_PHOTOS.teachersTourTeaGardenGroup,
+    imageUrl: '',
     badgeTextEn: 'Teachers Tour',
     badgeTextBn: 'শিক্ষকদের ভ্রমণ',
     isPublished: true,
@@ -412,7 +417,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'শিক্ষকমণ্ডলী ও অতিথিদের উপস্থিতিতে বিদ্যালয়ের নিজস্ব ক্রিকেট দলের অংশগ্রহণে প্রীতি ক্রিকেট ম্যাচ ও ক্রীড়া উৎসব।',
     activityDate: '2026-11-08',
-    imageUrl: SCHOOL_PHOTOS.cricketTeam,
+    imageUrl: '',
     badgeTextEn: 'Cricket Team',
     badgeTextBn: 'ক্রিকেট দল',
     isPublished: true,
@@ -429,7 +434,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'হালসা মাধ্যমিক বিদ্যালয়ের খেলার মাঠে শহিদ মিনার সংলগ্ন পিচে উত্তেজনাপূর্ণ প্রীতি ক্রিকেট ম্যাচ।',
     activityDate: '2026-11-08',
-    imageUrl: SCHOOL_PHOTOS.cricketMatch,
+    imageUrl: '',
     badgeTextEn: 'Playground',
     badgeTextBn: 'খেলার মাঠ',
     isPublished: true,
@@ -446,7 +451,7 @@ export const DEFAULT_ACTIVITIES: ActivityRecord[] = [
     descriptionBn:
       'মিরপুর উপজেলা, কুষ্টিয়ায় বোর্ড পরীক্ষার ফলাফল এবং সহশিক্ষা প্রতিযোগিতায় ধারাবাহিক সাফল্য ও কৃতিত্ব অর্জন।',
     activityDate: '2026-05-14',
-    imageUrl: SCHOOL_PHOTOS.meritoriousStudents,
+    imageUrl: '',
     badgeTextEn: 'Board Merit',
     badgeTextBn: 'বোর্ড মেধাতালিকা',
     isPublished: true,
@@ -468,7 +473,7 @@ export const DEFAULT_EVENTS: EventRecord[] = [
     venueEn: 'Halsa Secondary School Campus',
     venueBn: 'হালসা মাধ্যমিক বিদ্যালয় প্রাঙ্গণ',
     category: 'National Observance',
-    imageUrl: SCHOOL_PHOTOS.feb21Tribute,
+    imageUrl: '',
     isFeatured: true,
     isPublished: true,
     authorId: 'system',
@@ -486,7 +491,7 @@ export const DEFAULT_EVENTS: EventRecord[] = [
     venueEn: 'School Courtyard & Halsa Bazar',
     venueBn: 'বিদ্যালয় প্রাঙ্গণ ও হালসা বাজার',
     category: 'National Observance',
-    imageUrl: SCHOOL_PHOTOS.march26Rally,
+    imageUrl: '',
     isFeatured: true,
     isPublished: true,
     authorId: 'system',
@@ -504,7 +509,7 @@ export const DEFAULT_EVENTS: EventRecord[] = [
     venueEn: 'Main School Courtyard',
     venueBn: 'প্রধান বিদ্যালয় প্রাঙ্গণ',
     category: 'Prize Ceremony',
-    imageUrl: SCHOOL_PHOTOS.prizeCeremony,
+    imageUrl: '',
     isFeatured: false,
     isPublished: true,
     authorId: 'system',

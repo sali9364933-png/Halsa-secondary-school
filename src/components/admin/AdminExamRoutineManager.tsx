@@ -27,6 +27,7 @@ import {
   ExamRoutineRecord,
   ExamScheduleRow,
   FIELD_LIMITS,
+  findDuplicateImageUsage,
 } from '../../types/school';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
@@ -52,7 +53,13 @@ const EMPTY_ROW: ExamScheduleRow = {
 export const AdminExamRoutineManager: React.FC = () => {
   const {
     lang,
+    schoolInfo,
+    gallery,
+    activities,
+    events,
+    notices,
     examRoutines,
+    examResults,
     schoolInfoExistsInDb,
     ensureSeeded,
     dismissDefaultId,
@@ -218,6 +225,20 @@ export const AdminExamRoutineManager: React.FC = () => {
           : 'image'
         : attachmentType
       : 'none';
+
+    if (cleanUrl && finalAttachmentType === 'image') {
+      const dup = findDuplicateImageUsage(
+        cleanUrl,
+        { schoolInfo, gallery, activities, events, notices, examRoutines, examResults },
+        { collection: 'examRoutines', id: editing?.id }
+      );
+      if (dup) {
+        setErrorMsg(
+          `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`
+        );
+        return;
+      }
+    }
 
     setSaving(true);
     const id = editing ? editing.id : generateSafeId('routine');

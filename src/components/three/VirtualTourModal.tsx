@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { SCHOOL_PHOTOS } from '../../data/defaultSchoolData';
+import { getNormalizedImageKey } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 
 interface VirtualTourModalProps {
@@ -246,12 +247,21 @@ export const VirtualTourModal: React.FC<VirtualTourModalProps> = ({
   const { schoolInfo, gallery } = useSchool();
 
   const tourStops = useMemo<TourStop[]>(() => {
-    const metaByImage = new Map(BASE_TOUR_STOPS.map((s) => [s.image, s]));
-    const publishedGallery = gallery.filter((g) => g.isPublished && g.imageUrl);
+    const metaByImage = new Map(
+      BASE_TOUR_STOPS.map((s) => [getNormalizedImageKey(s.image), s])
+    );
+    const seenKeys = new Set<string>();
+    const publishedGallery = gallery.filter((g) => {
+      if (!g.isPublished || !g.imageUrl) return false;
+      const key = getNormalizedImageKey(g.imageUrl);
+      if (key && seenKeys.has(key)) return false;
+      if (key) seenKeys.add(key);
+      return true;
+    });
 
     if (publishedGallery.length > 0) {
       return publishedGallery.map((item, idx) => {
-        const meta = metaByImage.get(item.imageUrl);
+        const meta = metaByImage.get(getNormalizedImageKey(item.imageUrl));
         return {
           id: `gal-${item.id}`,
           titleEn: item.titleEn || meta?.titleEn || 'Campus View',

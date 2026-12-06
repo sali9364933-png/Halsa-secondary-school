@@ -30,6 +30,7 @@ import {
   GalleryItemRecord,
   NoticeRecord,
   getEmbedVideoUrl,
+  getNormalizedImageKey,
   isSafeHttpUrl,
 } from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
@@ -144,7 +145,17 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
     : allPublishedNotices.slice(0, 6);
   const publishedEvents = events.filter((e) => e.isPublished);
   const publishedActivities = activities.filter((a) => a.isPublished);
-  const publishedGallery = gallery.filter((g) => g.isPublished);
+
+  // Deduplicate gallery items so the exact same photo never appears twice
+  const publishedGallery: GalleryItemRecord[] = [];
+  const seenGalleryKeys = new Set<string>();
+  for (const item of gallery) {
+    if (!item.isPublished || !item.imageUrl) continue;
+    const key = getNormalizedImageKey(item.imageUrl);
+    if (key && seenGalleryKeys.has(key)) continue;
+    if (key) seenGalleryKeys.add(key);
+    publishedGallery.push(item);
+  }
 
   const galleryCategories = Array.from(
     new Set(publishedGallery.map((g) => g.category).filter(Boolean))
@@ -168,18 +179,24 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
     publishedActivities[0] ||
     null;
 
-  const aboutPreferredIds = ['gal_main_gate', 'gal_academic_building'];
-  const aboutShowcase: GalleryItemRecord[] = [];
-  for (const preferredId of aboutPreferredIds) {
-    const match = publishedGallery.find((g) => g.id === preferredId);
-    if (match) aboutShowcase.push(match);
-  }
-  for (const g of publishedGallery) {
-    if (aboutShowcase.length >= 2) break;
-    if (!aboutShowcase.some((item) => item.id === g.id)) {
-      aboutShowcase.push(g);
-    }
-  }
+  // Enforce one-photo-one-place across all remaining sections on the page
+  const pageUsedImageKeys = new Set<string>(seenGalleryKeys);
+  const logoKey = getNormalizedImageKey(resolvedLogoUrl || schoolInfo.logoUrl);
+  if (logoKey) pageUsedImageKeys.add(logoKey);
+  const headteacherKey = getNormalizedImageKey(schoolInfo.headteacherPhotoUrl);
+  if (headteacherKey) pageUsedImageKeys.add(headteacherKey);
+
+  const claimUniquePageImage = (url?: string): string | undefined => {
+    if (!url || !url.trim()) return undefined;
+    const key = getNormalizedImageKey(url);
+    if (!key || pageUsedImageKeys.has(key)) return undefined;
+    pageUsedImageKeys.add(key);
+    return url;
+  };
+
+  const spotlightUniqueImageUrl = spotlightActivity
+    ? claimUniquePageImage(spotlightActivity.imageUrl)
+    : undefined;
 
   // Combine all published events (without truncating newly created events) + latest notices
   const timelineItems: TimelineNewsItem[] = [
@@ -190,7 +207,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
       title: evt.titleBn || evt.titleEn,
       summary: evt.descriptionBn || evt.descriptionEn,
       venue: evt.venueBn || evt.venueEn || 'School Campus',
-      imageUrl: evt.imageUrl,
+      imageUrl: claimUniquePageImage(evt.imageUrl),
       videoUrl: evt.videoUrl,
       sourceEvent: evt,
     })),
@@ -202,7 +219,9 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
       summary: ntc.summaryBn || ntc.summaryEn || ntc.contentBn || ntc.contentEn || '',
       venue: 'অফিশিয়াল নোটিশ বোর্ড',
       imageUrl:
-        ntc.attachmentType === 'image' ? ntc.attachmentUrl : undefined,
+        ntc.attachmentType === 'image'
+          ? claimUniquePageImage(ntc.attachmentUrl)
+          : undefined,
       sourceNotice: ntc,
     })),
   ];
@@ -583,55 +602,51 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {aboutShowcase.length > 0 ? (
-                  aboutShowcase.map((card, idx) => (
-                    <button
-                      key={card.id}
-                      type="button"
-                      onClick={() => setActiveGalleryItem(card)}
-                      className={`text-left overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm hover:border-[#1D4ED8] transition-colors cursor-pointer ${
-                        idx === 1 ? 'sm:translate-y-6' : ''
-                      }`}
-                    >
-                      <div className="aspect-[4/3]">
-                        <ResilientImage
-                          src={card.imageUrl}
-                          alt={card.titleBn || card.titleEn}
-                          className="h-full w-full object-cover object-top"
-                        />
+              <div className="lg:col-span-6 space-y-3">
+                <div className="rounded-2xl border border-blue-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-blue-100 pb-3">
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#1D4ED8]">
+                        গৌরবময় পথচলা · Institutional Milestones
                       </div>
-                      <div className="p-4">
-                        <div className="font-mono text-[11px] text-[#1D4ED8]">
-                          {card.category} · {card.eventDate}
-                        </div>
-                        <div className="mt-1 text-sm font-semibold text-[#0F294D] line-clamp-1">
-                          {card.titleBn || card.titleEn}
-                        </div>
-                      </div>
-                    </button>
-                  ))
-                ) : (
-                  <div className="sm:col-span-2 overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
-                    {schoolInfo.heroImageUrl ? (
-                      <div className="aspect-[16/9]">
-                        <ResilientImage
-                          src={schoolInfo.heroImageUrl}
-                          alt={schoolInfo.schoolNameEn}
-                          className="h-full w-full object-cover object-top"
-                        />
-                      </div>
-                    ) : null}
-                    <div className="p-5">
-                      <div className="font-mono text-xs text-[#1D4ED8]">
-                        Est. {schoolInfo.establishedYear} · EIIN {schoolInfo.eiin}
-                      </div>
-                      <div className="mt-1 text-base font-bold text-[#0F294D]">
-                        {schoolInfo.schoolNameBn}
-                      </div>
+                      <h3 className="mt-0.5 text-lg font-bold text-[#0F294D]">
+                        {schoolInfo.schoolNameBn} ({schoolInfo.establishedYear}–২০২৬)
+                      </h3>
                     </div>
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8] bg-[#EFF6FF] border border-blue-200 rounded-lg px-2.5 py-1">
+                      EIIN {schoolInfo.eiin}
+                    </span>
                   </div>
-                )}
+
+                  {schoolInfo.historyMilestones && schoolInfo.historyMilestones.length > 0 ? (
+                    <div className="space-y-3">
+                      {schoolInfo.historyMilestones.slice(0, 5).map((m, idx) => (
+                        <div
+                          key={`${m.year}-${idx}`}
+                          className="flex items-start gap-3.5 rounded-xl border border-blue-100 bg-[#F8FBFF] p-3.5"
+                        >
+                          <div className="shrink-0 rounded-lg bg-[#1D4ED8] px-2.5 py-1 font-mono text-xs font-bold text-white tabular-nums">
+                            {m.year}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#0F294D]">
+                              {m.titleBn || m.titleEn}
+                            </div>
+                            {(m.detailBn || m.detailEn) && (
+                              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                                {m.detailBn || m.detailEn}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {schoolInfo.historyIntroBn || schoolInfo.historyIntroEn}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -737,11 +752,11 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             {/* Live Spotlight Activity (from Admin Activities) */}
             {spotlightActivity && (
               <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 overflow-hidden rounded-2xl border border-blue-200 bg-white p-5 sm:p-6 shadow-sm">
-                {spotlightActivity.imageUrl && (
+                {spotlightUniqueImageUrl && (
                   <div className="lg:col-span-5 overflow-hidden rounded-xl border border-blue-100 bg-[#F8FBFF]">
                     <div className="aspect-[16/10]">
                       <ResilientImage
-                        src={spotlightActivity.imageUrl}
+                        src={spotlightUniqueImageUrl}
                         alt={spotlightActivity.titleBn || spotlightActivity.titleEn}
                         className="h-full w-full object-cover object-top"
                       />
@@ -750,7 +765,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 )}
                 <div
                   className={`${
-                    spotlightActivity.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'
+                    spotlightUniqueImageUrl ? 'lg:col-span-7' : 'lg:col-span-12'
                   } space-y-3`}
                 >
                   <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
@@ -917,20 +932,22 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 </div>
               ) : (
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {filteredActivities.map((act) => (
-                    <div
-                      key={act.id}
-                      className="group overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF] transition-all hover:border-[#1D4ED8] flex flex-col"
-                    >
-                      {act.imageUrl && (
-                        <div className="aspect-[16/10] overflow-hidden bg-white">
-                          <ResilientImage
-                            src={act.imageUrl}
-                            alt={act.titleBn || act.titleEn}
-                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          />
-                        </div>
-                      )}
+                  {filteredActivities.map((act) => {
+                    const uniqueActivityImage = claimUniquePageImage(act.imageUrl);
+                    return (
+                      <div
+                        key={act.id}
+                        className="group overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF] transition-all hover:border-[#1D4ED8] flex flex-col"
+                      >
+                        {uniqueActivityImage && (
+                          <div className="aspect-[16/10] overflow-hidden bg-white">
+                            <ResilientImage
+                              src={uniqueActivityImage}
+                              alt={act.titleBn || act.titleEn}
+                              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </div>
+                        )}
                       <div className="p-4 flex-1 flex flex-col justify-between space-y-2.5">
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#1D4ED8]">
@@ -971,7 +988,8 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                         )}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

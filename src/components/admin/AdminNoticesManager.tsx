@@ -26,13 +26,20 @@ import {
   AttachmentType,
   FIELD_LIMITS,
   NoticeRecord,
+  findDuplicateImageUsage,
 } from '../../types/school';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
 export const AdminNoticesManager: React.FC = () => {
   const {
     lang,
+    schoolInfo,
+    gallery,
+    activities,
+    events,
     notices,
+    examRoutines,
+    examResults,
     categories,
     schoolInfoExistsInDb,
     ensureSeeded,
@@ -145,8 +152,6 @@ export const AdminNoticesManager: React.FC = () => {
       return;
     }
 
-    setSaving(true);
-    const id = editing ? editing.id : generateSafeId('notice');
     const cleanUrl = attachmentUrl.trim().slice(0, FIELD_LIMITS.urlMax);
     const finalAttachmentType: AttachmentType = cleanUrl
       ? attachmentType === 'none'
@@ -155,6 +160,23 @@ export const AdminNoticesManager: React.FC = () => {
           : 'image'
         : attachmentType
       : 'none';
+
+    if (cleanUrl && finalAttachmentType === 'image') {
+      const dup = findDuplicateImageUsage(
+        cleanUrl,
+        { schoolInfo, gallery, activities, events, notices, examRoutines, examResults },
+        { collection: 'notices', id: editing?.id }
+      );
+      if (dup) {
+        setErrorMsg(
+          `একই ছবি বিভিন্ন ক্ষেত্রে ব্যবহার করা যাবে না — এই ছবিটি ইতিমধ্যে "${dup.section}" (${dup.itemTitle}) অংশে ব্যবহৃত হয়েছে।`
+        );
+        return;
+      }
+    }
+
+    setSaving(true);
+    const id = editing ? editing.id : generateSafeId('notice');
 
     try {
       if (editing) {
