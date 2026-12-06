@@ -297,7 +297,7 @@ export const AdminActivitiesManager: React.FC = () => {
       </div>
 
       {/* Section Filter */}
-      <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F2ECEB] border border-[#DBEAFE]">
+      <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#EFF6FF] border border-[#DBEAFE]">
         <button
           type="button"
           onClick={() => setSectionFilter('all')}
@@ -475,6 +475,10 @@ export const AdminActivitiesManager: React.FC = () => {
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
+                    {category &&
+                      !activityCategories.some((c) => c.nameEn === category) && (
+                        <option value={category}>{category}</option>
+                      )}
                     {activityCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
                         {c.nameEn} ({c.nameBn})

@@ -26,7 +26,7 @@ const SchoolAppRouter: React.FC = () => {
       const hash = window.location.hash;
       if (isAdminHash(hash)) {
         setMode('admin');
-      } else if (hash === '#public' || !hash || hash === '#') {
+      } else {
         setMode('public');
       }
     };

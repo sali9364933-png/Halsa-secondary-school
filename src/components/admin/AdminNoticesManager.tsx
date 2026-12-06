@@ -155,11 +155,15 @@ export const AdminNoticesManager: React.FC = () => {
     const cleanUrl = attachmentUrl.trim().slice(0, FIELD_LIMITS.urlMax);
     const finalAttachmentType: AttachmentType = cleanUrl
       ? attachmentType === 'none'
-        ? cleanUrl.toLowerCase().includes('.pdf')
+        ? cleanUrl.toLowerCase().includes('.pdf') ||
+          /^data:application\/pdf/i.test(cleanUrl)
           ? 'pdf'
           : 'image'
         : attachmentType
       : 'none';
+    const finalStoragePath = cleanUrl
+      ? attachmentStoragePath.slice(0, 512)
+      : '';
 
     if (cleanUrl && finalAttachmentType === 'image') {
       const dup = findDuplicateImageUsage(
@@ -193,8 +197,8 @@ export const AdminNoticesManager: React.FC = () => {
           category: category.trim().slice(0, FIELD_LIMITS.categoryMax),
           publishedDate: publishedDate.trim().slice(0, FIELD_LIMITS.dateMax),
           attachmentUrl: cleanUrl,
-          attachmentName: attachmentName.trim().slice(0, 255),
-          attachmentStoragePath: attachmentStoragePath.slice(0, 512),
+          attachmentName: cleanUrl ? attachmentName.trim().slice(0, 255) : '',
+          attachmentStoragePath: finalStoragePath,
           attachmentType: finalAttachmentType,
           isPinned,
           isPublished,
@@ -214,8 +218,8 @@ export const AdminNoticesManager: React.FC = () => {
           category: category.trim().slice(0, FIELD_LIMITS.categoryMax),
           publishedDate: publishedDate.trim().slice(0, FIELD_LIMITS.dateMax),
           attachmentUrl: cleanUrl,
-          attachmentName: attachmentName.trim().slice(0, 255),
-          attachmentStoragePath: attachmentStoragePath.slice(0, 512),
+          attachmentName: cleanUrl ? attachmentName.trim().slice(0, 255) : '',
+          attachmentStoragePath: finalStoragePath,
           attachmentType: finalAttachmentType,
           isPinned,
           isPublished,
@@ -510,6 +514,10 @@ export const AdminNoticesManager: React.FC = () => {
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
+                    {category &&
+                      !noticeCategories.some((c) => c.nameEn === category) && (
+                        <option value={category}>{category}</option>
+                      )}
                     {noticeCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
                         {c.nameEn} ({c.nameBn})

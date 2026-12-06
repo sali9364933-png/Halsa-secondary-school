@@ -259,11 +259,15 @@ export const AdminExamResultManager: React.FC = () => {
     const cleanUrl = attachmentUrl.trim().slice(0, FIELD_LIMITS.urlMax);
     const finalAttachmentType: AttachmentType = cleanUrl
       ? attachmentType === 'none'
-        ? cleanUrl.toLowerCase().includes('.pdf')
+        ? cleanUrl.toLowerCase().includes('.pdf') ||
+          /^data:application\/pdf/i.test(cleanUrl)
           ? 'pdf'
           : 'image'
         : attachmentType
       : 'none';
+    const finalStoragePath = cleanUrl
+      ? attachmentStoragePath.slice(0, 512)
+      : '';
 
     if (cleanUrl && finalAttachmentType === 'image') {
       const dup = findDuplicateImageUsage(
@@ -302,8 +306,8 @@ export const AdminExamResultManager: React.FC = () => {
           summaryBn: summaryBn.trim().slice(0, FIELD_LIMITS.instructionsMax),
           studentRows: cleanRows,
           attachmentUrl: cleanUrl,
-          attachmentName: attachmentName.trim().slice(0, 255),
-          attachmentStoragePath: attachmentStoragePath.slice(0, 512),
+          attachmentName: cleanUrl ? attachmentName.trim().slice(0, 255) : '',
+          attachmentStoragePath: finalStoragePath,
           attachmentType: finalAttachmentType,
           isPublished,
           updatedAt: serverTimestamp(),
@@ -327,8 +331,8 @@ export const AdminExamResultManager: React.FC = () => {
           summaryBn: summaryBn.trim().slice(0, FIELD_LIMITS.instructionsMax),
           studentRows: cleanRows,
           attachmentUrl: cleanUrl,
-          attachmentName: attachmentName.trim().slice(0, 255),
-          attachmentStoragePath: attachmentStoragePath.slice(0, 512),
+          attachmentName: cleanUrl ? attachmentName.trim().slice(0, 255) : '',
+          attachmentStoragePath: finalStoragePath,
           attachmentType: finalAttachmentType,
           isPublished,
           authorId: auth.currentUser.uid,
@@ -620,6 +624,9 @@ export const AdminExamResultManager: React.FC = () => {
                     onChange={(e) => setClassLevel(e.target.value)}
                     className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
+                    {classLevel && !CLASS_OPTIONS.includes(classLevel) && (
+                      <option value={classLevel}>{classLevel}</option>
+                    )}
                     {CLASS_OPTIONS.map((cls) => (
                       <option key={cls} value={cls}>
                         {cls}

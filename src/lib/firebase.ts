@@ -43,6 +43,15 @@ export const ADMIN_USERNAME_DOMAIN = 'admin.halsaschool.local';
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_MEDIA_PREFIX = 'firestore-media://';
 
+export function formatAdminIdentity(email?: string | null): string {
+  if (!email) return '';
+  const suffix = `@${ADMIN_USERNAME_DOMAIN}`;
+  if (email.toLowerCase().endsWith(suffix)) {
+    return email.slice(0, -suffix.length);
+  }
+  return email;
+}
+
 export async function createSecondaryAdminAccount(
   email: string,
   password: string,
@@ -367,6 +376,46 @@ export function useResolvedMediaUrl(url?: string): string {
   }, [url]);
 
   return resolved;
+}
+
+export function usePlayableMediaUrl(url?: string): string {
+  const resolved = useResolvedMediaUrl(url);
+  const [blobUrl, setBlobUrl] = useState<string>('');
+
+  useEffect(() => {
+    if (!resolved || !/^data:application\/pdf(?:;[^,]*)?;base64,/i.test(resolved)) {
+      setBlobUrl('');
+      return;
+    }
+
+    let objectUrl = '';
+    try {
+      const commaIdx = resolved.indexOf(',');
+      if (commaIdx !== -1) {
+        const b64 = resolved.slice(commaIdx + 1).replace(/\s/g, '');
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        objectUrl = URL.createObjectURL(blob);
+        setBlobUrl(objectUrl);
+      } else {
+        setBlobUrl('');
+      }
+    } catch {
+      setBlobUrl('');
+    }
+
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [resolved]);
+
+  return blobUrl || resolved;
 }
 
 export async function uploadSchoolFile(

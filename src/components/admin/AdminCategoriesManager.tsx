@@ -165,7 +165,7 @@ export const AdminCategoriesManager: React.FC = () => {
         </button>
       </div>
 
-      <div className="inline-flex gap-1 p-1 bg-[#F2ECEB] border border-[#DBEAFE]">
+      <div className="inline-flex gap-1 p-1 bg-[#EFF6FF] border border-[#DBEAFE]">
         {(['all', 'notice', 'activity', 'gallery'] as const).map((sc) => (
           <button
             key={sc}

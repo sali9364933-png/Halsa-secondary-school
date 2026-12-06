@@ -48,6 +48,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
     categories,
     contactMessages,
     admissionApplications,
+    isSuperAdmin,
     schoolInfo,
     schoolInfoExistsInDb,
     seedDefaultDataToFirestore,
@@ -58,9 +59,15 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
   const [seedFeedback, setSeedFeedback] = useState<string | null>(null);
 
   const publishedNotices = notices.filter((n) => n.isPublished).length;
-  const documentsCount = notices.filter(
-    (n) => n.attachmentType !== 'none' && !!n.attachmentUrl
-  ).length;
+  const documentsCount =
+    notices.filter((n) => n.attachmentType !== 'none' && !!n.attachmentUrl)
+      .length +
+    examRoutines.filter(
+      (r) => r.attachmentType !== 'none' && !!r.attachmentUrl
+    ).length +
+    examResults.filter(
+      (r) => r.attachmentType !== 'none' && !!r.attachmentUrl
+    ).length;
   const pendingAdmissions = admissionApplications.filter(
     (a) => a.status === 'pending'
   ).length;
@@ -125,20 +132,24 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
       icon: Database,
       tab: 'categories' as AdminTab,
     },
-    {
-      label: t.admin.admissionsTab,
-      value: admissionApplications.length,
-      sub: `${pendingAdmissions} Pending`,
-      icon: ClipboardList,
-      tab: 'admissions' as AdminTab,
-    },
-    {
-      label: t.admin.messagesTab,
-      value: contactMessages.length,
-      sub: `${unreadMessages} Unread`,
-      icon: Mail,
-      tab: 'messages' as AdminTab,
-    },
+    ...(isSuperAdmin
+      ? [
+          {
+            label: t.admin.admissionsTab,
+            value: admissionApplications.length,
+            sub: `${pendingAdmissions} Pending`,
+            icon: ClipboardList,
+            tab: 'admissions' as AdminTab,
+          },
+          {
+            label: t.admin.messagesTab,
+            value: contactMessages.length,
+            sub: `${unreadMessages} Unread`,
+            icon: Mail,
+            tab: 'messages' as AdminTab,
+          },
+        ]
+      : []),
   ];
 
   const handleSeed = async () => {
@@ -181,7 +192,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
             type="button"
             disabled={seeding}
             onClick={handleSeed}
-            className="px-5 py-2.5 bg-white text-[#0F294D] hover:bg-[#F2ECEB] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-5 py-2.5 bg-white text-[#0F294D] hover:bg-[#EFF6FF] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
           >
             {seeding ? t.admin.seeding : t.admin.seedBtn}
           </button>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Edit3,
   Eye,
@@ -61,6 +61,17 @@ export const AdminGalleryManager: React.FC = () => {
   const [batchDescBn, setBatchDescBn] = useState('');
   const [batchVideoUrl, setBatchVideoUrl] = useState('');
   const [queue, setQueue] = useState<BatchQueueItem[]>([]);
+  const queueRef = useRef<BatchQueueItem[]>(queue);
+  queueRef.current = queue;
+
+  useEffect(() => {
+    return () => {
+      for (const item of queueRef.current) {
+        URL.revokeObjectURL(item.previewUrl);
+      }
+    };
+  }, []);
+
   const [uploadingBatch, setUploadingBatch] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
@@ -377,6 +388,10 @@ export const AdminGalleryManager: React.FC = () => {
               onChange={(e) => setBatchCategory(e.target.value)}
               className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
             >
+              {batchCategory &&
+                !galleryCategories.some((c) => c.nameEn === batchCategory) && (
+                  <option value={batchCategory}>{batchCategory}</option>
+                )}
               {galleryCategories.map((c) => (
                 <option key={c.id} value={c.nameEn}>
                   {c.nameEn} ({c.nameBn})
@@ -514,7 +529,7 @@ export const AdminGalleryManager: React.FC = () => {
             key={item.id}
             className="bg-white border border-[#DBEAFE] overflow-hidden flex flex-col"
           >
-            <div className="relative aspect-[4/3] bg-[#F2ECEB]">
+            <div className="relative aspect-[4/3] bg-[#EFF6FF]">
               <ResilientImage
                 src={item.imageUrl}
                 alt={pickText(lang, item.titleEn, item.titleBn)}
@@ -646,6 +661,10 @@ export const AdminGalleryManager: React.FC = () => {
                     onChange={(e) => setEditCategory(e.target.value)}
                     className="w-full px-3 py-2 border border-[#DBEAFE] text-sm bg-white"
                   >
+                    {editCategory &&
+                      !galleryCategories.some(
+                        (c) => c.nameEn === editCategory
+                      ) && <option value={editCategory}>{editCategory}</option>}
                     {galleryCategories.map((c) => (
                       <option key={c.id} value={c.nameEn}>
                         {c.nameEn}

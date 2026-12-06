@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -112,6 +112,21 @@ interface TimelineNewsItem {
   sourceNotice?: NoticeRecord;
 }
 
+function parseStatValue(
+  raw: string | undefined,
+  fallbackTarget: number,
+  fallbackSuffix: string
+): { target: number; suffix: string } {
+  if (!raw) return { target: fallbackTarget, suffix: fallbackSuffix };
+  const match = raw.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+  if (!match) return { target: fallbackTarget, suffix: fallbackSuffix };
+  const num = Math.round(Number(match[1]));
+  if (!Number.isFinite(num) || num <= 0) {
+    return { target: fallbackTarget, suffix: fallbackSuffix };
+  }
+  return { target: num, suffix: match[2] || '' };
+}
+
 export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
   onOpenAdmin,
   onSelectNotice,
@@ -130,6 +145,21 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
     useState<GalleryItemRecord | null>(null);
   const [activeTimelineItem, setActiveTimelineItem] =
     useState<TimelineNewsItem | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (activeGalleryItem) {
+        setActiveGalleryItem(null);
+      } else if (activeTimelineItem) {
+        setActiveTimelineItem(null);
+      } else if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeGalleryItem, activeTimelineItem, mobileMenuOpen]);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -337,7 +367,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 1. Official Notice Board (First Section at Top) */}
         <section
           id="notices"
-          className="border-b border-blue-200/75 bg-[#EFF6FF] py-8 sm:py-10"
+          className="scroll-mt-20 border-b border-blue-200/75 bg-[#EFF6FF] py-8 sm:py-10"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-blue-200/80 pb-4">
@@ -454,7 +484,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 2. Interactive 3D Hero Section */}
         <section
           id="hero"
-          className="relative overflow-hidden bg-gradient-to-b from-white via-[#F0F7FF] to-[#DBEAFE]/65 min-h-[calc(100vh-4rem)] flex items-center"
+          className="scroll-mt-16 relative overflow-hidden bg-gradient-to-b from-white via-[#F0F7FF] to-[#DBEAFE]/65 min-h-[calc(100vh-4rem)] flex items-center"
         >
           {/* Ambient radial gradient behind 3D stage (no backdrop-blur over WebGL) */}
           <div
@@ -557,20 +587,25 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 4. About & Heritage Section */}
         <section
           id="about"
-          className="border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
+          className="scroll-mt-20 border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6">
                 <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
-                  Academic Prestige · Since 1970
+                  Academic Prestige · Since {schoolInfo.establishedYear}
                 </div>
                 <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#0F294D]">
-                  Rooted in Tradition, Built for the Future
+                  {schoolInfo.welcomeTitleEn || 'Rooted in Tradition, Built for the Future'}
                 </h2>
                 <p className="mt-5 text-base leading-relaxed text-slate-700">
                   {schoolInfo.aboutEn}
                 </p>
+                {schoolInfo.aboutBn && (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                    {schoolInfo.aboutBn}
+                  </p>
+                )}
 
                 <div className="mt-6 flex items-center gap-4 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm">
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-blue-200 bg-[#EFF6FF]">
@@ -588,7 +623,8 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                       {schoolInfo.headteacherNameEn}
                     </div>
                     <div className="text-xs text-slate-600">
-                      {schoolInfo.headteacherNameBn} · {schoolInfo.headteacherTitleEn}
+                      {schoolInfo.headteacherNameBn} ·{' '}
+                      {schoolInfo.headteacherTitleBn || schoolInfo.headteacherTitleEn}
                     </div>
                   </div>
                 </div>
@@ -610,7 +646,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                         গৌরবময় পথচলা · Institutional Milestones
                       </div>
                       <h3 className="mt-0.5 text-lg font-bold text-[#0F294D]">
-                        {schoolInfo.schoolNameBn} ({schoolInfo.establishedYear}–২০২৬)
+                        {schoolInfo.schoolNameBn} ({schoolInfo.establishedYear}–{new Date().getFullYear()})
                       </h3>
                     </div>
                     <span className="font-mono text-xs font-bold text-[#1D4ED8] bg-[#EFF6FF] border border-blue-200 rounded-lg px-2.5 py-1">
@@ -655,7 +691,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 4. Academics & Programs (CSS 3D Perspective Tilt Cards) */}
         <section
           id="academics"
-          className="border-t border-blue-100 bg-white py-20 sm:py-24"
+          className="scroll-mt-20 border-t border-blue-100 bg-white py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
@@ -700,7 +736,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 5. Interactive Campus Highlights & Animated Stats */}
         <section
           id="campus-life"
-          className="relative border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24 overflow-hidden"
+          className="scroll-mt-20 relative border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24 overflow-hidden"
         >
           <div
             aria-hidden="true"
@@ -720,34 +756,41 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               <button
                 type="button"
                 onClick={() => setPortalOpen(true)}
-                className="self-start inline-flex items-center gap-2 text-sm font-semibold text-[#1D4ED8] hover:text-[#1E40AF]"
+                className="self-start inline-flex items-center gap-2 text-sm font-semibold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer"
               >
                 Explore Campus Archive in Portal
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Animated Stat Cards */}
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <AnimatedStatCard
-                target={98}
-                suffix="%"
-                label="Graduation Rate"
-                sublabel="Consistent SSC board examination distinction across Science, Humanities, and Business Studies."
-              />
-              <AnimatedStatCard
-                target={25}
-                suffix="+"
-                label="AP & Honors Courses"
-                sublabel="Accelerated STEM electives, literature seminars, and ICT workshops tailored for ambitious scholars."
-              />
-              <AnimatedStatCard
-                target={40}
-                suffix="+"
-                label="Clubs & Societies"
-                sublabel="Scouting brigades, debate unions, science societies, and inter-house athletic teams."
-              />
-            </div>
+            {/* Animated Stat Cards synced with SchoolInfo */}
+            {(() => {
+              const passStat = parseStatValue(schoolInfo.statsPassRate, 98, '%');
+              const studentStat = parseStatValue(schoolInfo.statsStudents, 940, '+');
+              const teacherStat = parseStatValue(schoolInfo.statsTeachers, 32, '');
+              return (
+                <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <AnimatedStatCard
+                    target={passStat.target}
+                    suffix={passStat.suffix}
+                    label="SSC Pass Rate"
+                    sublabel="Consistent SSC board examination distinction across Science, Humanities, and Business Studies."
+                  />
+                  <AnimatedStatCard
+                    target={studentStat.target}
+                    suffix={studentStat.suffix}
+                    label="Active Scholars"
+                    sublabel="Engaged learners across Grades VI–X supported by laboratory sessions, library study, and ICT classes."
+                  />
+                  <AnimatedStatCard
+                    target={teacherStat.target}
+                    suffix={teacherStat.suffix}
+                    label="Dedicated Faculty"
+                    sublabel="Experienced mentors guiding academics, Scouting brigades, debate unions, and athletics."
+                  />
+                </div>
+              );
+            })()}
 
             {/* Live Spotlight Activity (from Admin Activities) */}
             {spotlightActivity && (
@@ -787,7 +830,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             )}
 
             {/* Live Campus Photo Gallery (synced with Admin Gallery Manager) */}
-            <div id="gallery" className="mt-12 space-y-6">
+            <div id="gallery" className="scroll-mt-20 mt-12 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
@@ -999,7 +1042,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 6. Upcoming Events & News (Horizontal Timeline / Card Row) */}
         <section
           id="events"
-          className="border-t border-blue-100 bg-white py-20 sm:py-24"
+          className="scroll-mt-20 border-t border-blue-100 bg-white py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1089,7 +1132,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
         {/* 7. Online Admission Form & Instructions */}
         <section
           id="admissions"
-          className="border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
+          className="scroll-mt-20 border-t border-blue-100 bg-[#EFF6FF] py-20 sm:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-3xl bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#1E40AF] p-6 sm:p-10 text-white shadow-xl">
@@ -1160,7 +1203,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
       {/* Footer & Contact Info */}
       <footer
         id="contact"
-        className="border-t border-blue-900 bg-[#0F294D] text-blue-100"
+        className="scroll-mt-16 border-t border-blue-900 bg-[#0F294D] text-blue-100"
       >
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
@@ -1306,16 +1349,30 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               <p className="mt-3 text-sm leading-relaxed text-slate-600 whitespace-pre-line">
                 {activeTimelineItem.summary}
               </p>
-              {activeTimelineItem.videoUrl && getEmbedVideoUrl(activeTimelineItem.videoUrl) && (
-                <div className="mt-4 aspect-video overflow-hidden rounded-xl border border-blue-200 bg-black">
-                  <iframe
-                    src={getEmbedVideoUrl(activeTimelineItem.videoUrl) || undefined}
-                    title={activeTimelineItem.title}
-                    className="h-full w-full"
-                    allowFullScreen
-                  />
-                </div>
-              )}
+              {activeTimelineItem.videoUrl &&
+                (getEmbedVideoUrl(activeTimelineItem.videoUrl) ? (
+                  <div className="mt-4 aspect-video overflow-hidden rounded-xl border border-blue-200 bg-black">
+                    <iframe
+                      src={getEmbedVideoUrl(activeTimelineItem.videoUrl) || undefined}
+                      title={activeTimelineItem.title}
+                      className="h-full w-full"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  isSafeHttpUrl(activeTimelineItem.videoUrl) && (
+                    <a
+                      href={activeTimelineItem.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                    >
+                      <PlayCircle className="h-4 w-4" />
+                      <span>ভিডিও দেখুন</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )
+                ))}
               <div className="mt-5 border-t border-blue-100 pt-4 font-mono text-xs text-slate-500">
                 Location: {activeTimelineItem.venue}
               </div>

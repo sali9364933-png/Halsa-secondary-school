@@ -107,3 +107,18 @@
     transform: none !important;
   }
 }
+
+@media print {
+  header,
+  footer,
+  aside,
+  .animate-fall-stationery,
+  [aria-label="কুরআন ও হাদিসের বাণী"] {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #0F294D !important;
+  }
+}

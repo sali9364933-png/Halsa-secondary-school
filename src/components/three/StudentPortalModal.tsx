@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   Bell,
@@ -35,6 +35,17 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
     'notices' | 'routines' | 'results' | 'schedule' | 'gallery'
   >('notices');
   const [rollQuery, setRollQuery] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -182,11 +193,11 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                       {notice.isPinned ? ' · Important' : ''}
                     </div>
                     <h3 className="mt-1 text-base font-semibold text-[#0F294D]">
-                      {notice.titleEn}
+                      {notice.titleBn || notice.titleEn}
                     </h3>
-                    {notice.summaryEn && (
+                    {(notice.summaryBn || notice.summaryEn) && (
                       <p className="mt-1 text-sm text-slate-600">
-                        {notice.summaryEn}
+                        {notice.summaryBn || notice.summaryEn}
                       </p>
                     )}
                   </div>
@@ -372,10 +383,10 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                       {item.badgeTextEn || item.category}
                     </div>
                     <h3 className="mt-1.5 text-base font-semibold text-[#0F294D]">
-                      {item.titleEn}
+                      {item.titleBn || item.titleEn}
                     </h3>
                     <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      {item.descriptionEn}
+                      {item.descriptionBn || item.descriptionEn}
                     </p>
                   </div>
                 </div>
@@ -403,7 +414,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({
                       {item.eventDate} · {item.category}
                     </div>
                     <h3 className="mt-1 text-sm font-semibold text-[#0F294D]">
-                      {item.titleEn}
+                      {item.titleBn || item.titleEn}
                     </h3>
                   </div>
                 </div>

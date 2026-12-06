@@ -45,6 +45,7 @@ export const AdminSchoolInfoManager: React.FC = () => {
 
   const [form, setForm] = useState<SchoolInfo>(schoolInfo);
   const hasDirtyEditsRef = useRef(false);
+  const pendingCleanupUrlsRef = useRef<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -78,8 +79,12 @@ export const AdminSchoolInfoManager: React.FC = () => {
     try {
       const res = await uploadSchoolFile(file, 'branding');
       updateField(field, res.downloadUrl);
-      if (previousUrl && previousUrl !== res.downloadUrl) {
-        void deleteStorageObject(previousUrl, previousUrl);
+      if (
+        previousUrl &&
+        previousUrl !== res.downloadUrl &&
+        !pendingCleanupUrlsRef.current.includes(previousUrl)
+      ) {
+        pendingCleanupUrlsRef.current.push(previousUrl);
       }
       setFeedback({
         type: 'success',
@@ -276,6 +281,18 @@ export const AdminSchoolInfoManager: React.FC = () => {
 
     try {
       await setDoc(doc(db, 'settings', 'schoolInfo'), payload);
+      const activeUrls = new Set([
+        payload.logoUrl,
+        payload.heroImageUrl,
+        payload.headteacherPhotoUrl,
+      ]);
+      const staleUrls = pendingCleanupUrlsRef.current.filter(
+        (u) => u && !activeUrls.has(u)
+      );
+      pendingCleanupUrlsRef.current = [];
+      for (const staleUrl of staleUrls) {
+        void deleteStorageObject(staleUrl, staleUrl);
+      }
       hasDirtyEditsRef.current = false;
       setFeedback({
         type: 'success',

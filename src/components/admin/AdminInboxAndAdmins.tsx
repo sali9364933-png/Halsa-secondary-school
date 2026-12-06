@@ -508,7 +508,7 @@ export const AdminUsersManager: React.FC = () => {
 
       <ConfirmDeleteModal
         open={!!deleteTarget}
-        itemName={deleteTarget?.email}
+        itemName={deleteTarget?.username || deleteTarget?.email}
         loading={deleting}
         errorMsg={deleteError}
         onCancel={() => {

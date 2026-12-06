@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { UI_COPY, pickText } from '../../i18n/translations';
-import { ADMIN_USERNAME_DOMAIN } from '../../lib/firebase';
+import { ADMIN_USERNAME_DOMAIN, formatAdminIdentity } from '../../lib/firebase';
 import { SchoolCrest } from '../SchoolCrest';
 import { AdminActivitiesManager } from './AdminActivitiesManager';
 import { AdminAdmissionsManager } from './AdminAdmissionsManager';
@@ -342,7 +342,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-1.5 text-xs font-mono">
             <div>
               <span className="text-neutral-500">Email: </span>
-              <span className="text-[#0F294D] font-semibold">{user.email}</span>
+              <span className="text-[#0F294D] font-semibold">
+                {formatAdminIdentity(user.email)}
+              </span>
             </div>
             <div>
               <span className="text-neutral-500">{t.admin.yourUid}: </span>
@@ -419,7 +421,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           <div className="bg-[#F8FBFF] border border-[#DBEAFE] p-4 space-y-2 text-xs font-mono">
             <div>
               <span className="text-neutral-500">Email: </span>
-              <span className="text-[#0F294D] font-semibold">{user.email}</span>
+              <span className="text-[#0F294D] font-semibold">
+                {formatAdminIdentity(user.email)}
+              </span>
             </div>
             <div>
               <span className="text-neutral-500">{t.admin.yourUid}: </span>
@@ -448,6 +452,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
       </div>
     );
   }
+
+  const effectiveTab: AdminTab =
+    !isSuperAdmin &&
+    (activeTab === 'admissions' ||
+      activeTab === 'messages' ||
+      activeTab === 'admins')
+      ? 'dashboard'
+      : activeTab;
 
   const unreadCount = contactMessages.filter(
     (m) => m.status === 'unread'
@@ -504,7 +516,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
     <div className="min-h-screen bg-[#F8FBFF] text-[#0F294D] flex flex-col lg:flex-row">
       {/* Mobile Header */}
       <div className="lg:hidden bg-[#0F294D] text-white px-4 h-14 flex items-center justify-between gap-2 border-b border-white/10">
-        {activeTab !== 'dashboard' ? (
+        {effectiveTab !== 'dashboard' ? (
           <button
             type="button"
             onClick={() => handleSelectTab('dashboard')}
@@ -534,8 +546,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
       {/* Sidebar */}
       <aside
         className={`${
-          sidebarOpen ? 'block' : 'hidden'
-        } lg:block w-full lg:w-[270px] shrink-0 bg-[#0F294D] text-white border-r border-white/10 flex flex-col justify-between`}
+          sidebarOpen ? 'flex' : 'hidden'
+        } lg:flex w-full lg:w-[270px] shrink-0 bg-[#0F294D] text-white border-r border-white/10 flex-col justify-between print:hidden`}
       >
         <div className="p-5 space-y-6">
           <div className="hidden lg:flex items-center gap-3 pb-5 border-b border-white/10">
@@ -553,7 +565,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
           <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id;
+              const active = effectiveTab === item.id;
               return (
                 <button
                   key={item.id}
@@ -581,7 +593,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
         </div>
 
         <div className="p-5 border-t border-white/10 space-y-3">
-          <div className="text-xs text-white/65 truncate">{user.email}</div>
+          <div className="text-xs text-white/65 truncate">
+            {formatAdminIdentity(user.email)}
+          </div>
           <div className="flex flex-col gap-2">
             <button
               type="button"
@@ -605,9 +619,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
 
       {/* Main Content Viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="bg-white border-b border-[#DBEAFE] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <header className="bg-white border-b border-[#DBEAFE] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
-            {activeTab !== 'dashboard' && (
+            {effectiveTab !== 'dashboard' && (
               <button
                 type="button"
                 onClick={() => handleSelectTab('dashboard')}
@@ -627,7 +641,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
               </button>{' '}
               /{' '}
               <span className="text-[#0F294D] font-semibold">
-                {navItems.find((i) => i.id === activeTab)?.label}
+                {navItems.find((i) => i.id === effectiveTab)?.label}
               </span>
             </div>
           </div>
@@ -650,20 +664,24 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
         </header>
 
         <main className="flex-1 p-6 lg:p-8 max-w-[1200px] w-full">
-          {activeTab === 'dashboard' && (
+          {effectiveTab === 'dashboard' && (
             <AdminDashboardOverview onSelectTab={handleSelectTab} />
           )}
-          {activeTab === 'notices' && <AdminNoticesManager />}
-          {activeTab === 'examRoutines' && <AdminExamRoutineManager />}
-          {activeTab === 'examResults' && <AdminExamResultManager />}
-          {activeTab === 'activities' && <AdminActivitiesManager />}
-          {activeTab === 'events' && <AdminEventsManager />}
-          {activeTab === 'gallery' && <AdminGalleryManager />}
-          {activeTab === 'categories' && <AdminCategoriesManager />}
-          {activeTab === 'schoolInfo' && <AdminSchoolInfoManager />}
-          {activeTab === 'admissions' && <AdminAdmissionsManager />}
-          {activeTab === 'messages' && <AdminMessagesManager />}
-          {activeTab === 'admins' && <AdminUsersManager />}
+          {effectiveTab === 'notices' && <AdminNoticesManager />}
+          {effectiveTab === 'examRoutines' && <AdminExamRoutineManager />}
+          {effectiveTab === 'examResults' && <AdminExamResultManager />}
+          {effectiveTab === 'activities' && <AdminActivitiesManager />}
+          {effectiveTab === 'events' && <AdminEventsManager />}
+          {effectiveTab === 'gallery' && <AdminGalleryManager />}
+          {effectiveTab === 'categories' && <AdminCategoriesManager />}
+          {effectiveTab === 'schoolInfo' && <AdminSchoolInfoManager />}
+          {isSuperAdmin && effectiveTab === 'admissions' && (
+            <AdminAdmissionsManager />
+          )}
+          {isSuperAdmin && effectiveTab === 'messages' && (
+            <AdminMessagesManager />
+          )}
+          {isSuperAdmin && effectiveTab === 'admins' && <AdminUsersManager />}
         </main>
       </div>
     </div>
