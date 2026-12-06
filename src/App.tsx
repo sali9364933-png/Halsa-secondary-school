@@ -10,9 +10,12 @@ import { ThreeDSchoolPage } from './components/three/ThreeDSchoolPage';
 import { SchoolProvider } from './context/SchoolContext';
 import { NoticeRecord } from './types/school';
 
+const isAdminHash = (hash: string) =>
+  hash === '#admin' || hash.startsWith('#admin/');
+
 const SchoolAppRouter: React.FC = () => {
   const [mode, setMode] = useState<'public' | 'admin'>(() =>
-    window.location.hash === '#admin' ? 'admin' : 'public'
+    isAdminHash(window.location.hash) ? 'admin' : 'public'
   );
   const [selectedNotice, setSelectedNotice] = useState<NoticeRecord | null>(
     null
@@ -20,9 +23,10 @@ const SchoolAppRouter: React.FC = () => {
 
   useEffect(() => {
     const onHashChange = () => {
-      if (window.location.hash === '#admin') {
+      const hash = window.location.hash;
+      if (isAdminHash(hash)) {
         setMode('admin');
-      } else if (window.location.hash === '#public' || !window.location.hash) {
+      } else if (hash === '#public' || !hash || hash === '#') {
         setMode('public');
       }
     };

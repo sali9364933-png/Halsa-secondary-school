@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -51,6 +51,32 @@ interface AdminShellProps {
   onExitAdmin: () => void;
 }
 
+const ADMIN_TABS: AdminTab[] = [
+  'dashboard',
+  'notices',
+  'examRoutines',
+  'examResults',
+  'activities',
+  'events',
+  'gallery',
+  'categories',
+  'schoolInfo',
+  'admissions',
+  'messages',
+  'admins',
+];
+
+function parseAdminTabFromHash(): AdminTab {
+  const hash = window.location.hash;
+  if (hash.startsWith('#admin/')) {
+    const candidate = hash.slice('#admin/'.length) as AdminTab;
+    if (ADMIN_TABS.includes(candidate)) {
+      return candidate;
+    }
+  }
+  return 'dashboard';
+}
+
 export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   const {
     lang,
@@ -72,8 +98,24 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   } = useSchool();
   const t = UI_COPY[lang];
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() =>
+    parseAdminTabFromHash()
+  );
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (
+        window.location.hash === '#admin' ||
+        window.location.hash.startsWith('#admin/')
+      ) {
+        setActiveTab(parseAdminTabFromHash());
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -451,22 +493,38 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
   const handleSelectTab = (tab: AdminTab) => {
     setActiveTab(tab);
     setSidebarOpen(false);
+    const targetHash = tab === 'dashboard' ? '#admin' : `#admin/${tab}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0 });
   };
 
   return (
     <div className="min-h-screen bg-[#F8FBFF] text-[#0F294D] flex flex-col lg:flex-row">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-[#0F294D] text-white px-4 h-14 flex items-center justify-between border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <SchoolCrest logoUrl={schoolInfo.logoUrl} size={30} inverted />
-          <span className="text-sm font-bold truncate">
-            {t.admin.portalTitle}
-          </span>
-        </div>
+      <div className="lg:hidden bg-[#0F294D] text-white px-4 h-14 flex items-center justify-between gap-2 border-b border-white/10">
+        {activeTab !== 'dashboard' ? (
+          <button
+            type="button"
+            onClick={() => handleSelectTab('dashboard')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 px-2.5 py-1.5 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>{t.admin.dashboard}</span>
+          </button>
+        ) : (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SchoolCrest logoUrl={schoolInfo.logoUrl} size={30} inverted />
+            <span className="text-sm font-bold truncate">
+              {t.admin.portalTitle}
+            </span>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setSidebarOpen((p) => !p)}
-          className="p-2 text-white cursor-pointer"
+          className="p-2 text-white cursor-pointer shrink-0"
           aria-label="Toggle admin menu"
         >
           {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -547,14 +605,33 @@ export const AdminShell: React.FC<AdminShellProps> = ({ onExitAdmin }) => {
 
       {/* Main Content Viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="bg-white border-b border-[#DBEAFE] px-6 h-16 flex items-center justify-between gap-4">
-          <div className="text-xs font-mono text-neutral-500 truncate">
-            {schoolInfo.schoolNameEn} /{' '}
-            <span className="text-[#0F294D] font-semibold">
-              {navItems.find((i) => i.id === activeTab)?.label}
-            </span>
+        <header className="bg-white border-b border-[#DBEAFE] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {activeTab !== 'dashboard' && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab('dashboard')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.admin.dashboard}</span>
+              </button>
+            )}
+            <div className="text-xs font-mono text-neutral-500 truncate">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('dashboard')}
+                className="hover:text-[#1D4ED8] cursor-pointer"
+              >
+                {t.admin.dashboard}
+              </button>{' '}
+              /{' '}
+              <span className="text-[#0F294D] font-semibold">
+                {navItems.find((i) => i.id === activeTab)?.label}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleLang}
