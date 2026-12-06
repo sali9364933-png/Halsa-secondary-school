@@ -156,6 +156,9 @@ export const AdminEventsManager: React.FC = () => {
           updatedAt: serverTimestamp(),
         });
       } else {
+        if (!schoolInfoExistsInDb) {
+          await ensureSeeded();
+        }
         await setDoc(doc(db, 'events', id), {
           ...payload,
           authorId: auth.currentUser.uid,

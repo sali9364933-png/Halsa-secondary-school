@@ -419,7 +419,7 @@ service cloud.firestore {
 
     match /categories/{categoryId} {
       allow get: if isValidId(categoryId);
-      allow list: if resource.data.scope in ['notice', 'activity', 'gallery'] || isSuperAdmin();
+      allow list: if resource.data.scope in ['notice', 'activity', 'gallery'] || isAdmin();
       allow create: if isValidId(categoryId)
         && isValidCategory(incoming())
         && incoming().createdBy == request.auth.uid
@@ -438,7 +438,7 @@ service cloud.firestore {
 
     match /notices/{noticeId} {
       allow get: if isValidId(noticeId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(noticeId)
         && isValidNotice(incoming())
         && incoming().authorId == request.auth.uid
@@ -461,7 +461,7 @@ service cloud.firestore {
 
     match /activities/{activityId} {
       allow get: if isValidId(activityId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(activityId)
         && isValidActivity(incoming())
         && incoming().authorId == request.auth.uid
@@ -484,7 +484,7 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow get: if isValidId(eventId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(eventId)
         && isValidEvent(incoming())
         && incoming().authorId == request.auth.uid
@@ -507,7 +507,7 @@ service cloud.firestore {
 
     match /gallery/{itemId} {
       allow get: if isValidId(itemId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(itemId)
         && isValidGalleryItem(incoming())
         && incoming().authorId == request.auth.uid
@@ -556,7 +556,7 @@ service cloud.firestore {
 
     match /examRoutines/{routineId} {
       allow get: if isValidId(routineId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(routineId)
         && isValidExamRoutine(incoming())
         && incoming().authorId == request.auth.uid
@@ -580,7 +580,7 @@ service cloud.firestore {
 
     match /examResults/{resultId} {
       allow get: if isValidId(resultId) && (existing().isPublished == true || isAdmin());
-      allow list: if resource.data.isPublished == true || isSuperAdmin();
+      allow list: if resource.data.isPublished == true || isAdmin();
       allow create: if isValidId(resultId)
         && isValidExamResult(incoming())
         && incoming().authorId == request.auth.uid

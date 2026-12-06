@@ -319,6 +319,12 @@ export function isSafeHttpUrl(url?: string): boolean {
   }
 }
 
+export function isSafeAttachmentUrl(url?: string): boolean {
+  if (isSafeHttpUrl(url)) return true;
+  if (!url || !url.trim()) return false;
+  return /^data:application\/pdf;base64,/i.test(url.trim());
+}
+
 export function getEmbedVideoUrl(url?: string): string | null {
   if (!url || !isSafeHttpUrl(url)) return null;
   try {

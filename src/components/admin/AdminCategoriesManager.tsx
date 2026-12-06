@@ -89,6 +89,9 @@ export const AdminCategoriesManager: React.FC = () => {
           updatedAt: serverTimestamp(),
         });
       } else {
+        if (!schoolInfoExistsInDb) {
+          await ensureSeeded();
+        }
         await setDoc(doc(db, 'categories', id), {
           nameEn: en,
           nameBn: bn,

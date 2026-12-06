@@ -179,6 +179,9 @@ export const AdminActivitiesManager: React.FC = () => {
           updatedAt: serverTimestamp(),
         });
       } else {
+        if (!schoolInfoExistsInDb) {
+          await ensureSeeded();
+        }
         await setDoc(doc(db, 'activities', id), {
           ...payload,
           authorId: auth.currentUser.uid,

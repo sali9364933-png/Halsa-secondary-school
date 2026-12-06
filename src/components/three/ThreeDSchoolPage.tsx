@@ -7,21 +7,31 @@ import {
   CheckCircle2,
   Compass,
   Cpu,
+  ExternalLink,
   FileText,
   GraduationCap,
+  Image as ImageIcon,
   Mail,
   MapPin,
   Menu,
   Palette,
   Phone,
   Pin,
+  PlayCircle,
   Trophy,
   X,
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
-import { SCHOOL_PHOTOS } from '../../data/defaultSchoolData';
+import { DEFAULT_LOGO_URL } from '../../data/defaultSchoolData';
 import { useResolvedMediaUrl } from '../../lib/firebase';
-import { EventRecord, NoticeRecord } from '../../types/school';
+import {
+  ActivitySection,
+  EventRecord,
+  GalleryItemRecord,
+  NoticeRecord,
+  getEmbedVideoUrl,
+  isSafeHttpUrl,
+} from '../../types/school';
 import { ResilientImage } from '../ResilientImage';
 import { AcademicEmblemCanvas, EmblemFocus } from './AcademicEmblemCanvas';
 import { AdmissionFormCard } from './AdmissionFormCard';
@@ -79,6 +89,15 @@ const ACADEMIC_PROGRAMS = [
   },
 ];
 
+const ACTIVITY_SECTION_LABELS: Record<ActivitySection, string> = {
+  educational: 'শিক্ষা কার্যক্রম',
+  daily: 'দৈনন্দিন সূচি',
+  national: 'জাতীয় দিবস',
+  cultural: 'সাংস্কৃতিক ও ভ্রমণ',
+  sports: 'ক্রীড়া ও স্কাউটস',
+  achievement: 'অর্জন ও সম্মাননা',
+};
+
 interface TimelineNewsItem {
   id: string;
   date: string;
@@ -87,6 +106,7 @@ interface TimelineNewsItem {
   summary: string;
   venue: string;
   imageUrl?: string;
+  videoUrl?: string;
   sourceEvent?: EventRecord;
   sourceNotice?: NoticeRecord;
 }
@@ -95,13 +115,18 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
   onOpenAdmin,
   onSelectNotice,
 }) => {
-  const { schoolInfo, events, notices } = useSchool();
+  const { schoolInfo, events, notices, activities, gallery } = useSchool();
   const resolvedLogoUrl = useResolvedMediaUrl(schoolInfo.logoUrl);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emblemFocus, setEmblemFocus] = useState<EmblemFocus>('overview');
   const [tourOpen, setTourOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
+  const [showAllNotices, setShowAllNotices] = useState(false);
+  const [galleryCategory, setGalleryCategory] = useState<string>('ALL');
+  const [activityFilter, setActivityFilter] = useState<'all' | ActivitySection>('all');
+  const [activeGalleryItem, setActiveGalleryItem] =
+    useState<GalleryItemRecord | null>(null);
   const [activeTimelineItem, setActiveTimelineItem] =
     useState<TimelineNewsItem | null>(null);
 
@@ -113,38 +138,74 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
     }
   };
 
-  const publishedNotices = notices.filter((n) => n.isPublished).slice(0, 6);
+  const allPublishedNotices = notices.filter((n) => n.isPublished);
+  const publishedNotices = showAllNotices
+    ? allPublishedNotices
+    : allPublishedNotices.slice(0, 6);
+  const publishedEvents = events.filter((e) => e.isPublished);
+  const publishedActivities = activities.filter((a) => a.isPublished);
+  const publishedGallery = gallery.filter((g) => g.isPublished);
 
-  // Combine published events and notices into a clean horizontal timeline row
+  const galleryCategories = Array.from(
+    new Set(publishedGallery.map((g) => g.category).filter(Boolean))
+  );
+  const effectiveGalleryCategory =
+    galleryCategory === 'ALL' || galleryCategories.includes(galleryCategory)
+      ? galleryCategory
+      : 'ALL';
+  const visibleGallery =
+    effectiveGalleryCategory === 'ALL'
+      ? publishedGallery
+      : publishedGallery.filter((g) => g.category === effectiveGalleryCategory);
+
+  const filteredActivities =
+    activityFilter === 'all'
+      ? publishedActivities
+      : publishedActivities.filter((a) => a.section === activityFilter);
+
+  const spotlightActivity =
+    publishedActivities.find((a) => a.section === 'achievement') ||
+    publishedActivities[0] ||
+    null;
+
+  const aboutPreferredIds = ['gal_main_gate', 'gal_academic_building'];
+  const aboutShowcase: GalleryItemRecord[] = [];
+  for (const preferredId of aboutPreferredIds) {
+    const match = publishedGallery.find((g) => g.id === preferredId);
+    if (match) aboutShowcase.push(match);
+  }
+  for (const g of publishedGallery) {
+    if (aboutShowcase.length >= 2) break;
+    if (!aboutShowcase.some((item) => item.id === g.id)) {
+      aboutShowcase.push(g);
+    }
+  }
+
+  // Combine all published events (without truncating newly created events) + latest notices
   const timelineItems: TimelineNewsItem[] = [
-    ...events
-      .filter((e) => e.isPublished)
-      .slice(0, 3)
-      .map((evt) => ({
-        id: `evt-${evt.id}`,
-        date: evt.eventDate,
-        category: evt.category,
-        title: evt.titleEn,
-        summary: evt.descriptionEn,
-        venue: evt.venueEn || 'School Campus',
-        imageUrl: evt.imageUrl,
-        sourceEvent: evt,
-      })),
-    ...notices
-      .filter((n) => n.isPublished)
-      .slice(0, 2)
-      .map((ntc) => ({
-        id: `ntc-${ntc.id}`,
-        date: ntc.publishedDate,
-        category: ntc.category,
-        title: ntc.titleEn,
-        summary: ntc.summaryEn || ntc.contentEn || '',
-        venue: 'Academic Notice Board',
-        imageUrl:
-          ntc.attachmentType === 'image' ? ntc.attachmentUrl : undefined,
-        sourceNotice: ntc,
-      })),
-  ].slice(0, 5);
+    ...publishedEvents.map((evt) => ({
+      id: `evt-${evt.id}`,
+      date: evt.eventDate,
+      category: evt.category,
+      title: evt.titleBn || evt.titleEn,
+      summary: evt.descriptionBn || evt.descriptionEn,
+      venue: evt.venueBn || evt.venueEn || 'School Campus',
+      imageUrl: evt.imageUrl,
+      videoUrl: evt.videoUrl,
+      sourceEvent: evt,
+    })),
+    ...allPublishedNotices.slice(0, 4).map((ntc) => ({
+      id: `ntc-${ntc.id}`,
+      date: ntc.publishedDate,
+      category: ntc.category,
+      title: ntc.titleBn || ntc.titleEn,
+      summary: ntc.summaryBn || ntc.summaryEn || ntc.contentBn || ntc.contentEn || '',
+      venue: 'অফিশিয়াল নোটিশ বোর্ড',
+      imageUrl:
+        ntc.attachmentType === 'image' ? ntc.attachmentUrl : undefined,
+      sourceNotice: ntc,
+    })),
+  ];
 
   return (
     <div className="min-h-screen bg-white text-[#0F294D] flex flex-col">
@@ -161,13 +222,13 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             className="flex items-center gap-3 shrink-0 group"
           >
             <img
-              src={resolvedLogoUrl || schoolInfo.logoUrl}
+              src={resolvedLogoUrl || DEFAULT_LOGO_URL}
               alt={`${schoolInfo.schoolNameEn} Logo`}
               className="h-10 w-10 rounded-full object-cover ring-2 ring-[#1D4ED8]/35 transition-transform duration-300 group-hover:scale-105"
             />
             <div className="leading-tight">
               <div className="text-sm sm:text-base font-bold tracking-tight text-[#0F294D]">
-                HALSA SECONDARY SCHOOL
+                {schoolInfo.schoolNameEn}
               </div>
               <div className="font-mono text-[11px] tracking-wider text-[#1D4ED8]">
                 EST. {schoolInfo.establishedYear} · MIRPUR, KUSHTIA
@@ -281,16 +342,28 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPortalOpen(true)}
+                  onClick={() => {
+                    if (allPublishedNotices.length > 6) {
+                      setShowAllNotices((prev) => !prev);
+                    } else {
+                      setPortalOpen(true);
+                    }
+                  }}
                   className="inline-flex items-center gap-2 rounded-lg border border-blue-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E3A8A] transition-colors hover:border-[#1D4ED8] hover:bg-blue-50"
                 >
                   <BookOpen className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                  <span>সকল নোটিশ দেখুন ({notices.filter((n) => n.isPublished).length})</span>
+                  <span>
+                    {allPublishedNotices.length > 6
+                      ? showAllNotices
+                        ? 'সংক্ষিপ্ত দেখুন'
+                        : `সকল নোটিশ দেখুন (${allPublishedNotices.length})`
+                      : `সকল নোটিশ দেখুন (${allPublishedNotices.length})`}
+                  </span>
                 </button>
               </div>
             </div>
 
-            {publishedNotices.length === 0 ? (
+            {allPublishedNotices.length === 0 ? (
               <div className="mt-6 rounded-xl border border-blue-200 bg-white p-6 text-center text-sm text-slate-600">
                 বর্তমানে কোনো প্রকাশিত নোটিশ নেই।
               </div>
@@ -511,41 +584,54 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               </div>
 
               <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
-                  <div className="aspect-[4/3]">
-                    <ResilientImage
-                      src={SCHOOL_PHOTOS.mainGate}
-                      alt="Halsa Secondary School Historic Main Gate"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <div className="font-mono text-[11px] text-[#1D4ED8]">
-                      Est. 1970 · Entrance
+                {aboutShowcase.length > 0 ? (
+                  aboutShowcase.map((card, idx) => (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => setActiveGalleryItem(card)}
+                      className={`text-left overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm hover:border-[#1D4ED8] transition-colors cursor-pointer ${
+                        idx === 1 ? 'sm:translate-y-6' : ''
+                      }`}
+                    >
+                      <div className="aspect-[4/3]">
+                        <ResilientImage
+                          src={card.imageUrl}
+                          alt={card.titleBn || card.titleEn}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="p-4">
+                        <div className="font-mono text-[11px] text-[#1D4ED8]">
+                          {card.category} · {card.eventDate}
+                        </div>
+                        <div className="mt-1 text-sm font-semibold text-[#0F294D] line-clamp-1">
+                          {card.titleBn || card.titleEn}
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                ) : (
+                  <div className="sm:col-span-2 overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
+                    {schoolInfo.heroImageUrl ? (
+                      <div className="aspect-[16/9]">
+                        <ResilientImage
+                          src={schoolInfo.heroImageUrl}
+                          alt={schoolInfo.schoolNameEn}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="p-5">
+                      <div className="font-mono text-xs text-[#1D4ED8]">
+                        Est. {schoolInfo.establishedYear} · EIIN {schoolInfo.eiin}
+                      </div>
+                      <div className="mt-1 text-base font-bold text-[#0F294D]">
+                        {schoolInfo.schoolNameBn}
+                      </div>
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-[#0F294D]">
-                      Historic Main Gate
-                    </div>
                   </div>
-                </div>
-
-                <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm sm:translate-y-6">
-                  <div className="aspect-[4/3]">
-                    <ResilientImage
-                      src={SCHOOL_PHOTOS.academicBuilding}
-                      alt="Two-Story Academic Wing"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <div className="font-mono text-[11px] text-[#1D4ED8]">
-                      Grades VI–X · Campus Wing
-                    </div>
-                    <div className="mt-1 text-sm font-semibold text-[#0F294D]">
-                      Academic Building
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -648,151 +734,246 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               />
             </div>
 
-            {/* Meritorious Scholars Spotlight */}
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 overflow-hidden rounded-2xl border border-blue-200 bg-white p-5 sm:p-6 shadow-sm">
-              <div className="lg:col-span-5 overflow-hidden rounded-xl border border-blue-100 bg-[#F8FBFF]">
-                <div className="aspect-[16/10]">
-                  <ResilientImage
-                    src={SCHOOL_PHOTOS.meritoriousStudents}
-                    alt="Meritorious Students Honors — Halsa Secondary School"
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-              </div>
-              <div className="lg:col-span-7 space-y-3">
-                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
-                  Academic Distinction · মেধাবী শিক্ষার্থী সংবর্ধনা
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-bold text-[#0F294D] leading-snug">
-                  Honoring Our Meritorious Scholars
-                </h3>
-                <p className="text-sm sm:text-base leading-relaxed text-slate-600">
-                  Every year Halsa Secondary School celebrates top board examinees and outstanding scholars on stage alongside our Headteacher, faculty, and community elders—inspiring excellence across Science, Humanities, and Business Studies.
-                </p>
-                <div className="pt-1 font-mono text-xs text-[#1E3A8A]">
-                  SSC Board Merit · Scholarship Felicitation · Kushtia District
-                </div>
-              </div>
-            </div>
-
-            {/* Campus Photography Grid */}
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  img: SCHOOL_PHOTOS.morningAssembly,
-                  tag: 'Daily Assembly · 09:30 AM',
-                  title: 'Morning Assembly & National Oath',
-                },
-                {
-                  img: SCHOOL_PHOTOS.discussionAssembly,
-                  tag: '7 November · Discussion Seminar',
-                  title: 'National Solidarity & Civic Assembly',
-                },
-                {
-                  img: SCHOOL_PHOTOS.cricketTeam,
-                  tag: 'Athletics · School Squad',
-                  title: 'School Cricket Team & Faculty Portrait',
-                },
-                {
-                  img: SCHOOL_PHOTOS.cricketMatch,
-                  tag: 'Campus Playground · Sports',
-                  title: 'Friendly Cricket Match by Shaheed Minar',
-                },
-                {
-                  img: SCHOOL_PHOTOS.facultyExcursion,
-                  tag: 'Faculty · Fellowship',
-                  title: 'Teachers Annual Excursion & Fellowship',
-                },
-                {
-                  img: SCHOOL_PHOTOS.feb21Tribute,
-                  tag: '21 February · Civic Tribute',
-                  title: 'International Mother Language Day Procession',
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="group overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm transition-all hover:border-[#1D4ED8]"
-                >
-                  <div className="aspect-[16/10] overflow-hidden">
-                    <ResilientImage
-                      src={item.img}
-                      alt={item.title}
-                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <div className="font-mono text-xs text-[#1D4ED8]">
-                      {item.tag}
-                    </div>
-                    <h3 className="mt-1 text-base font-semibold text-[#0F294D]">
-                      {item.title}
-                    </h3>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Teachers' Excursion & Fellowship Gallery (শিক্ষকদের ভ্রমন) */}
-            <div className="mt-14 rounded-2xl border border-blue-200 bg-white p-6 sm:p-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
-                    Faculty Retreat · শিক্ষকদের ভ্রমণ
-                  </div>
-                  <h3 className="mt-2 text-2xl sm:text-3xl font-bold text-[#0F294D]">
-                    Teachers&apos; Educational &amp; Cultural Tour
-                  </h3>
-                  <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                    শ্রদ্ধেয় শিক্ষকদের একসঙ্গে ভ্রমণ, আনন্দ ভাগাভাগি ও স্মৃতির পাতায় ধরে রাখা সুন্দর মুহূর্ত—সিলেটের চা বাগান, হযরত শাহপরাণ (রঃ) মাজার শরীফ এবং পাহাড়ি নদী প্রাঙ্গণ।
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {[
-                  {
-                    img: SCHOOL_PHOTOS.teachersTourTeaGardenGroup,
-                    tag: 'Tea Estate · দলবদ্ধ ছবি',
-                    title: 'Faculty in Sylhet Tea Gardens',
-                  },
-                  {
-                    img: SCHOOL_PHOTOS.teachersTourMazar,
-                    tag: 'Heritage · মাজার শরীফ',
-                    title: 'Hazrat Shah Paran (R.) Visit',
-                  },
-                  {
-                    img: SCHOOL_PHOTOS.teachersTourTeaHill,
-                    tag: 'Hilltop View · চা বাগান',
-                    title: 'Green Valley Overlook',
-                  },
-                  {
-                    img: SCHOOL_PHOTOS.teachersTourRiver,
-                    tag: 'River Excursion · ভ্রমণ',
-                    title: 'Crystal River Stop',
-                  },
-                ].map((tour) => (
-                  <div
-                    key={tour.title}
-                    className="group overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF] transition-all hover:border-[#1D4ED8]"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden">
+            {/* Live Spotlight Activity (from Admin Activities) */}
+            {spotlightActivity && (
+              <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 overflow-hidden rounded-2xl border border-blue-200 bg-white p-5 sm:p-6 shadow-sm">
+                {spotlightActivity.imageUrl && (
+                  <div className="lg:col-span-5 overflow-hidden rounded-xl border border-blue-100 bg-[#F8FBFF]">
+                    <div className="aspect-[16/10]">
                       <ResilientImage
-                        src={tour.img}
-                        alt={tour.title}
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        src={spotlightActivity.imageUrl}
+                        alt={spotlightActivity.titleBn || spotlightActivity.titleEn}
+                        className="h-full w-full object-cover object-top"
                       />
                     </div>
-                    <div className="p-4">
-                      <div className="font-mono text-[11px] text-[#1D4ED8]">
-                        {tour.tag}
+                  </div>
+                )}
+                <div
+                  className={`${
+                    spotlightActivity.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'
+                  } space-y-3`}
+                >
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
+                    {spotlightActivity.badgeTextBn ||
+                      spotlightActivity.badgeTextEn ||
+                      spotlightActivity.category}
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-[#0F294D] leading-snug">
+                    {spotlightActivity.titleBn || spotlightActivity.titleEn}
+                  </h3>
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-600">
+                    {spotlightActivity.descriptionBn || spotlightActivity.descriptionEn}
+                  </p>
+                  <div className="pt-1 font-mono text-xs text-[#1E3A8A]">
+                    {spotlightActivity.activityDate || spotlightActivity.timeSlot || spotlightActivity.category}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Live Campus Photo Gallery (synced with Admin Gallery Manager) */}
+            <div id="gallery" className="mt-12 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    <span>ছবির গ্যালারি · Campus Photo Gallery</span>
+                  </div>
+                  <h3 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#0F294D]">
+                    ক্যাম্পাসের ছবি ও স্মরণীয় মুহূর্ত ({publishedGallery.length})
+                  </h3>
+                </div>
+
+                {galleryCategories.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setGalleryCategory('ALL')}
+                      className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                        effectiveGalleryCategory === 'ALL'
+                          ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                          : 'border-blue-200 bg-white text-[#1E3A8A] hover:border-[#1D4ED8]'
+                      }`}
+                    >
+                      সকল ছবি ({publishedGallery.length})
+                    </button>
+                    {galleryCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setGalleryCategory(cat)}
+                        className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                          effectiveGalleryCategory === cat
+                            ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                            : 'border-blue-200 bg-white text-[#1E3A8A] hover:border-[#1D4ED8]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {visibleGallery.length === 0 ? (
+                <div className="rounded-2xl border border-blue-200 bg-white p-8 text-center text-sm text-slate-600">
+                  বর্তমানে গ্যালারিতে কোনো প্রকাশিত ছবি নেই।
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {visibleGallery.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveGalleryItem(item)}
+                      className="group text-left overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm transition-all hover:border-[#1D4ED8] hover:shadow-md cursor-pointer flex flex-col"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F8FBFF]">
+                        <ResilientImage
+                          src={item.imageUrl}
+                          alt={item.titleBn || item.titleEn}
+                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {item.videoUrl && (
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg bg-[#0F294D]/85 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                            <PlayCircle className="h-3.5 w-3.5 text-[#93C5FD]" />
+                            VIDEO
+                          </span>
+                        )}
                       </div>
-                      <div className="mt-1 text-sm font-semibold text-[#0F294D]">
-                        {tour.title}
+                      <div className="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="font-mono text-xs text-[#1D4ED8] tabular-nums">
+                            {item.category} · {item.eventDate}
+                          </div>
+                          <h4 className="mt-1 text-base font-semibold text-[#0F294D] line-clamp-2 group-hover:text-[#1D4ED8] transition-colors">
+                            {item.titleBn || item.titleEn}
+                          </h4>
+                        </div>
+                        {(item.descriptionBn || item.descriptionEn) && (
+                          <p className="mt-2 text-xs text-slate-600 line-clamp-2">
+                            {item.descriptionBn || item.descriptionEn}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Live Activities & Daily Programs (synced with Admin Activities Manager) */}
+            <div className="mt-14 rounded-2xl border border-blue-200 bg-white p-6 sm:p-8 shadow-sm">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-blue-100 pb-5">
+                <div>
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#1D4ED8]">
+                    Co-Curricular &amp; Daily Routine · বিদ্যালয়ের কার্যক্রম
+                  </div>
+                  <h3 className="mt-2 text-2xl sm:text-3xl font-bold text-[#0F294D]">
+                    কার্যক্রম, ভ্রমণ ও সহশিক্ষা কর্মসূচি ({publishedActivities.length})
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActivityFilter('all')}
+                    className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                      activityFilter === 'all'
+                        ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                        : 'border-blue-200 bg-[#F8FBFF] text-[#1E3A8A] hover:border-[#1D4ED8]'
+                    }`}
+                  >
+                    সকল ({publishedActivities.length})
+                  </button>
+                  {(Object.keys(ACTIVITY_SECTION_LABELS) as ActivitySection[]).map(
+                    (sec) => {
+                      const count = publishedActivities.filter(
+                        (a) => a.section === sec
+                      ).length;
+                      if (count === 0) return null;
+                      return (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setActivityFilter(sec)}
+                          className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                            activityFilter === sec
+                              ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                              : 'border-blue-200 bg-[#F8FBFF] text-[#1E3A8A] hover:border-[#1D4ED8]'
+                          }`}
+                        >
+                          {ACTIVITY_SECTION_LABELS[sec]} ({count})
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              {filteredActivities.length === 0 ? (
+                <div className="py-10 text-center text-sm text-slate-600">
+                  বর্তমানে এই বিভাগে কোনো প্রকাশিত কার্যক্রম নেই।
+                </div>
+              ) : (
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {filteredActivities.map((act) => (
+                    <div
+                      key={act.id}
+                      className="group overflow-hidden rounded-xl border border-blue-200 bg-[#F8FBFF] transition-all hover:border-[#1D4ED8] flex flex-col"
+                    >
+                      {act.imageUrl && (
+                        <div className="aspect-[16/10] overflow-hidden bg-white">
+                          <ResilientImage
+                            src={act.imageUrl}
+                            alt={act.titleBn || act.titleEn}
+                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
+                      )}
+                      <div className="p-4 flex-1 flex flex-col justify-between space-y-2.5">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#1D4ED8]">
+                            <span>{ACTIVITY_SECTION_LABELS[act.section]}</span>
+                            {(act.badgeTextBn || act.badgeTextEn || act.timeSlot || act.activityDate) && (
+                              <>
+                                <span>·</span>
+                                <span className="text-slate-600">
+                                  {act.badgeTextBn ||
+                                    act.badgeTextEn ||
+                                    act.timeSlot ||
+                                    act.activityDate}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <h4 className="mt-1 text-base font-bold text-[#0F294D] leading-snug">
+                            {act.titleBn || act.titleEn}
+                          </h4>
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 line-clamp-3">
+                            {act.descriptionBn || act.descriptionEn}
+                          </p>
+                        </div>
+
+                        {act.videoUrl && isSafeHttpUrl(act.videoUrl) && (
+                          <div className="pt-2 border-t border-blue-100">
+                            <a
+                              href={act.videoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                            >
+                              <PlayCircle className="h-3.5 w-3.5" />
+                              <span>ভিডিও দেখুন</span>
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -822,51 +1003,68 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               </button>
             </div>
 
-            <div className="timeline-scroll mt-10 flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory">
-              {timelineItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="snap-start shrink-0 w-[85vw] sm:w-[340px] flex flex-col justify-between rounded-2xl border border-blue-200 bg-[#F8FBFF] p-6 shadow-sm transition-all hover:border-[#1D4ED8] hover:bg-white"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 font-mono text-xs text-[#1D4ED8] tabular-nums">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>{item.date}</span>
-                      <span>·</span>
-                      <span className="truncate text-slate-600">
-                        {item.category}
-                      </span>
+            {timelineItems.length === 0 ? (
+              <div className="mt-10 rounded-2xl border border-blue-200 bg-[#F8FBFF] p-8 text-center text-sm text-slate-600">
+                বর্তমানে কোনো প্রকাশিত ইভেন্ট বা সংবাদ নেই।
+              </div>
+            ) : (
+              <div className="timeline-scroll mt-10 flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory">
+                {timelineItems.map((item) => (
+                  <article
+                    key={item.id}
+                    className="snap-start shrink-0 w-[85vw] sm:w-[340px] flex flex-col justify-between overflow-hidden rounded-2xl border border-blue-200 bg-[#F8FBFF] shadow-sm transition-all hover:border-[#1D4ED8] hover:bg-white"
+                  >
+                    <div>
+                      {item.imageUrl && (
+                        <div className="aspect-[16/9] w-full overflow-hidden bg-blue-50 border-b border-blue-100">
+                          <ResilientImage
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                      )}
+                      <div className="p-6 pb-3">
+                        <div className="flex items-center gap-2 font-mono text-xs text-[#1D4ED8] tabular-nums">
+                          <Calendar className="h-3.5 w-3.5 shrink-0" />
+                          <span>{item.date}</span>
+                          <span>·</span>
+                          <span className="truncate text-slate-600">
+                            {item.category}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 text-lg font-bold text-[#0F294D] leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
+                          {item.summary}
+                        </p>
+                      </div>
                     </div>
-                    <h3 className="mt-3 text-lg font-bold text-[#0F294D] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
-                      {item.summary}
-                    </p>
-                  </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-blue-100 pt-4">
-                    <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
-                      {item.venue}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (item.sourceNotice) {
-                          onSelectNotice(item.sourceNotice);
-                        } else {
-                          setActiveTimelineItem(item);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:text-[#1E40AF]"
-                    >
-                      Read More
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="mx-6 mb-6 mt-3 flex items-center justify-between border-t border-blue-100 pt-4">
+                      <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
+                        {item.venue}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (item.sourceNotice) {
+                            onSelectNotice(item.sourceNotice);
+                          } else {
+                            setActiveTimelineItem(item);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer"
+                      >
+                        Read More
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -951,7 +1149,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
             <div className="md:col-span-5">
               <div className="flex items-center gap-3">
                 <img
-                  src={resolvedLogoUrl || schoolInfo.logoUrl}
+                  src={resolvedLogoUrl || DEFAULT_LOGO_URL}
                   alt="Halsa Secondary School Logo"
                   className="h-11 w-11 rounded-full object-cover ring-2 ring-[#93C5FD]/50"
                 />
@@ -1058,7 +1256,7 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
           onClick={() => setActiveTimelineItem(null)}
         >
           <div
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-blue-200 bg-white text-[#0F294D] shadow-2xl"
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-blue-200 bg-white text-[#0F294D] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {activeTimelineItem.imageUrl && (
@@ -1087,9 +1285,19 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
               <h3 className="mt-2 text-2xl font-bold text-[#0F294D]">
                 {activeTimelineItem.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 whitespace-pre-line">
                 {activeTimelineItem.summary}
               </p>
+              {activeTimelineItem.videoUrl && getEmbedVideoUrl(activeTimelineItem.videoUrl) && (
+                <div className="mt-4 aspect-video overflow-hidden rounded-xl border border-blue-200 bg-black">
+                  <iframe
+                    src={getEmbedVideoUrl(activeTimelineItem.videoUrl) || undefined}
+                    title={activeTimelineItem.title}
+                    className="h-full w-full"
+                    allowFullScreen
+                  />
+                </div>
+              )}
               <div className="mt-5 border-t border-blue-100 pt-4 font-mono text-xs text-slate-500">
                 Location: {activeTimelineItem.venue}
               </div>
@@ -1097,17 +1305,104 @@ export const ThreeDSchoolPage: React.FC<ThreeDSchoolPageProps> = ({
           </div>
         </div>
       )}
+
+      {activeGalleryItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F294D]/75 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveGalleryItem(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-blue-200 bg-white text-[#0F294D] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-blue-100 bg-[#EFF6FF] px-5 py-3.5">
+              <div className="font-mono text-xs text-[#1D4ED8]">
+                {activeGalleryItem.category} · {activeGalleryItem.eventDate}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveGalleryItem(null)}
+                className="rounded-lg p-1.5 text-[#1E3A8A] hover:bg-blue-100 hover:text-[#0F294D] cursor-pointer"
+                aria-label="Close photo"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="bg-[#0F294D]/5 max-h-[60vh] overflow-hidden flex items-center justify-center">
+              <ResilientImage
+                src={activeGalleryItem.imageUrl}
+                alt={activeGalleryItem.titleBn || activeGalleryItem.titleEn}
+                className="max-h-[60vh] w-full object-contain"
+              />
+            </div>
+            <div className="p-6 space-y-3">
+              <h3 className="text-xl font-bold text-[#0F294D]">
+                {activeGalleryItem.titleBn || activeGalleryItem.titleEn}
+              </h3>
+              {activeGalleryItem.titleBn &&
+                activeGalleryItem.titleEn &&
+                activeGalleryItem.titleBn !== activeGalleryItem.titleEn && (
+                  <p className="text-xs font-medium text-slate-500">
+                    {activeGalleryItem.titleEn}
+                  </p>
+                )}
+              {(activeGalleryItem.descriptionBn || activeGalleryItem.descriptionEn) && (
+                <p className="text-sm leading-relaxed text-slate-700">
+                  {activeGalleryItem.descriptionBn || activeGalleryItem.descriptionEn}
+                </p>
+              )}
+              {activeGalleryItem.videoUrl &&
+                (getEmbedVideoUrl(activeGalleryItem.videoUrl) ? (
+                  <div className="pt-2 aspect-video overflow-hidden rounded-xl border border-blue-200 bg-black">
+                    <iframe
+                      src={getEmbedVideoUrl(activeGalleryItem.videoUrl) || undefined}
+                      title={activeGalleryItem.titleEn}
+                      className="h-full w-full"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  isSafeHttpUrl(activeGalleryItem.videoUrl) && (
+                    <a
+                      href={activeGalleryItem.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                    >
+                      <PlayCircle className="h-4 w-4" />
+                      <span>ভিডিও দেখুন</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <WelcomeLogo3DOverlay
-        logoUrl={resolvedLogoUrl}
+        logoUrl={resolvedLogoUrl || DEFAULT_LOGO_URL}
         schoolNameBn={schoolInfo.schoolNameBn}
         schoolNameEn={schoolInfo.schoolNameEn}
         establishedYear={schoolInfo.establishedYear}
       />
       <FloatingQuranHadithBanner
-        suppressed={tourOpen || portalOpen || Boolean(activeTimelineItem)}
+        suppressed={
+          tourOpen ||
+          portalOpen ||
+          Boolean(activeTimelineItem) ||
+          Boolean(activeGalleryItem)
+        }
       />
       <FallingStationeryEffect
-        suppressed={tourOpen || portalOpen || Boolean(activeTimelineItem)}
+        suppressed={
+          tourOpen ||
+          portalOpen ||
+          Boolean(activeTimelineItem) ||
+          Boolean(activeGalleryItem)
+        }
       />
     </div>
   );

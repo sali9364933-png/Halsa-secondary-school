@@ -162,6 +162,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const dismissedIdsRef = useRef<Set<string>>(new Set());
+  const existingDocIdsRef = useRef<Set<string>>(new Set());
   const autoSeedAttemptedRef = useRef(false);
   const seedPromiseRef = useRef<Promise<void> | null>(null);
 
@@ -274,31 +275,31 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  // Subscribe to Notices, Activities, Events, Gallery (admin gets all if superAdmin, public gets published only)
+  // Subscribe to Notices, Activities, Events, Gallery (admin gets all if isAdmin, public gets published only)
   useEffect(() => {
     if (!authReady) return;
 
-    const noticesRef = isSuperAdmin
+    const noticesRef = isAdmin
       ? collection(db, 'notices')
       : query(collection(db, 'notices'), where('isPublished', '==', true));
 
-    const activitiesRef = isSuperAdmin
+    const activitiesRef = isAdmin
       ? collection(db, 'activities')
       : query(collection(db, 'activities'), where('isPublished', '==', true));
 
-    const eventsRef = isSuperAdmin
+    const eventsRef = isAdmin
       ? collection(db, 'events')
       : query(collection(db, 'events'), where('isPublished', '==', true));
 
-    const galleryRef = isSuperAdmin
+    const galleryRef = isAdmin
       ? collection(db, 'gallery')
       : query(collection(db, 'gallery'), where('isPublished', '==', true));
 
-    const routinesRef = isSuperAdmin
+    const routinesRef = isAdmin
       ? collection(db, 'examRoutines')
       : query(collection(db, 'examRoutines'), where('isPublished', '==', true));
 
-    const resultsRef = isSuperAdmin
+    const resultsRef = isAdmin
       ? collection(db, 'examResults')
       : query(collection(db, 'examResults'), where('isPublished', '==', true));
 
@@ -316,7 +317,9 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
           })
           .sort((a, b) => {
             if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
-            return (b.publishedDate || '').localeCompare(a.publishedDate || '');
+            const dateCmp = (b.publishedDate || '').localeCompare(a.publishedDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
           });
         setDbNotices(items);
       },
@@ -336,7 +339,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
               attachmentUrl: replaceLegacyImageUrl(raw.attachmentUrl),
             };
           })
-          .sort((a, b) => (b.publishedDate || '').localeCompare(a.publishedDate || ''));
+          .sort((a, b) => {
+            const dateCmp = (b.publishedDate || '').localeCompare(a.publishedDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
+          });
         setDbExamRoutines(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'examRoutines')
@@ -355,7 +362,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
               attachmentUrl: replaceLegacyImageUrl(raw.attachmentUrl),
             };
           })
-          .sort((a, b) => (b.publishedDate || '').localeCompare(a.publishedDate || ''));
+          .sort((a, b) => {
+            const dateCmp = (b.publishedDate || '').localeCompare(a.publishedDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
+          });
         setDbExamResults(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'examResults')
@@ -373,7 +384,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
               imageUrl: replaceLegacyImageUrl(raw.imageUrl),
             };
           })
-          .sort((a, b) => (b.activityDate || '').localeCompare(a.activityDate || ''));
+          .sort((a, b) => {
+            const dateCmp = (b.activityDate || '').localeCompare(a.activityDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
+          });
         setDbActivities(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'activities')
@@ -391,7 +406,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
               imageUrl: replaceLegacyImageUrl(raw.imageUrl),
             };
           })
-          .sort((a, b) => (b.eventDate || '').localeCompare(a.eventDate || ''));
+          .sort((a, b) => {
+            const dateCmp = (b.eventDate || '').localeCompare(a.eventDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
+          });
         setDbEvents(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'events')
@@ -409,7 +428,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
               imageUrl: replaceLegacyImageUrl(raw.imageUrl),
             };
           })
-          .sort((a, b) => (b.eventDate || '').localeCompare(a.eventDate || ''));
+          .sort((a, b) => {
+            const dateCmp = (b.eventDate || '').localeCompare(a.eventDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0);
+          });
         setDbGallery(items);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'gallery')
@@ -423,7 +446,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       unsubEvents();
       unsubGallery();
     };
-  }, [authReady, isSuperAdmin]);
+  }, [authReady, isAdmin]);
 
   // Admin-only subscriptions (Contact Inbox, Admission Applications & Admin Registry)
   useEffect(() => {
@@ -764,6 +787,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
       const run = async () => {
         const uid = auth.currentUser!.uid;
         const skipped = new Set<string>(dismissedIdsRef.current);
+        existingDocIdsRef.current.forEach((id) => skipped.add(id));
         if (excludeIds) {
           excludeIds.forEach((id) => skipped.add(id));
         }
@@ -991,6 +1015,27 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({
     dbGallery,
     dbCategories,
     seedDefaultDataToFirestore,
+  ]);
+
+  // Keep track of live document IDs currently in Firestore so partial seeds never overwrite them
+  useEffect(() => {
+    const next = new Set<string>();
+    dbCategories?.forEach((d) => next.add(d.id));
+    dbNotices?.forEach((d) => next.add(d.id));
+    dbExamRoutines?.forEach((d) => next.add(d.id));
+    dbExamResults?.forEach((d) => next.add(d.id));
+    dbActivities?.forEach((d) => next.add(d.id));
+    dbEvents?.forEach((d) => next.add(d.id));
+    dbGallery?.forEach((d) => next.add(d.id));
+    existingDocIdsRef.current = next;
+  }, [
+    dbCategories,
+    dbNotices,
+    dbExamRoutines,
+    dbExamResults,
+    dbActivities,
+    dbEvents,
+    dbGallery,
   ]);
 
   // If DB is not yet seeded and collections are empty, serve heritage defaults (minus any dismissed IDs)

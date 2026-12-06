@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useSchool } from '../../context/SchoolContext';
 import { useResolvedMediaUrl } from '../../lib/firebase';
-import { AttachmentType, isSafeHttpUrl } from '../../types/school';
+import { AttachmentType, isSafeAttachmentUrl } from '../../types/school';
 
 interface AttachmentButtonProps {
   url?: string;
@@ -30,7 +30,7 @@ const ResolvedAttachmentAction: React.FC<AttachmentButtonProps> = ({
   title,
 }) => {
   const resolvedUrl = useResolvedMediaUrl(url);
-  if (type === 'none' || !url || !resolvedUrl || !isSafeHttpUrl(resolvedUrl)) {
+  if (type === 'none' || !url || !resolvedUrl || !isSafeAttachmentUrl(resolvedUrl)) {
     return null;
   }
 

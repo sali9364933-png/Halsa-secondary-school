@@ -252,6 +252,9 @@ export const AdminExamRoutineManager: React.FC = () => {
           updatedAt: serverTimestamp(),
         });
       } else {
+        if (!schoolInfoExistsInDb) {
+          await ensureSeeded();
+        }
         await setDoc(doc(db, 'examRoutines', id), {
           titleEn: cleanTitleEn,
           titleBn: titleBn.trim().slice(0, FIELD_LIMITS.titleMax),

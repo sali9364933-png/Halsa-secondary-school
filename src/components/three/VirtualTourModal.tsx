@@ -246,23 +246,45 @@ export const VirtualTourModal: React.FC<VirtualTourModalProps> = ({
   const { schoolInfo, gallery } = useSchool();
 
   const tourStops = useMemo<TourStop[]>(() => {
-    const existingImages = new Set(BASE_TOUR_STOPS.map((s) => s.image));
-    const extraGalleryStops: TourStop[] = gallery
-      .filter((g) => g.isPublished && g.imageUrl && !existingImages.has(g.imageUrl))
-      .slice(0, 4)
-      .map((item, idx) => ({
-        id: `gal-${item.id}`,
-        titleEn: item.titleEn,
-        titleBn: item.titleBn || item.titleEn,
-        location: `${item.category} · ${item.eventDate}`,
-        captionBn: item.descriptionBn || item.descriptionEn || item.titleBn || item.titleEn,
-        captionEn: item.descriptionEn || item.titleEn,
-        image: item.imageUrl,
-        zoneLabel: `Gallery 0${idx + 1}`,
+    const metaByImage = new Map(BASE_TOUR_STOPS.map((s) => [s.image, s]));
+    const publishedGallery = gallery.filter((g) => g.isPublished && g.imageUrl);
+
+    if (publishedGallery.length > 0) {
+      return publishedGallery.map((item, idx) => {
+        const meta = metaByImage.get(item.imageUrl);
+        return {
+          id: `gal-${item.id}`,
+          titleEn: item.titleEn || meta?.titleEn || 'Campus View',
+          titleBn: item.titleBn || item.titleEn || meta?.titleBn || 'ক্যাম্পাস দৃশ্য',
+          location: meta?.location || `${item.category} · ${item.eventDate}`,
+          captionBn:
+            item.descriptionBn ||
+            item.descriptionEn ||
+            meta?.captionBn ||
+            item.titleBn ||
+            item.titleEn,
+          captionEn: item.descriptionEn || meta?.captionEn || item.titleEn,
+          image: item.imageUrl,
+          zoneLabel: meta?.zoneLabel || `Gallery ${String(idx + 1).padStart(2, '0')}`,
+          hotspots: meta?.hotspots || [],
+        };
+      });
+    }
+
+    return [
+      {
+        id: 'campus-hero',
+        titleEn: schoolInfo.schoolNameEn,
+        titleBn: schoolInfo.schoolNameBn,
+        location: schoolInfo.addressEn,
+        captionBn: schoolInfo.welcomeMessageBn || schoolInfo.mottoBn,
+        captionEn: schoolInfo.welcomeMessageEn || schoolInfo.mottoEn,
+        image: schoolInfo.heroImageUrl || SCHOOL_PHOTOS.mainGate,
+        zoneLabel: 'Campus View',
         hotspots: [],
-      }));
-    return [...BASE_TOUR_STOPS, ...extraGalleryStops];
-  }, [gallery]);
+      },
+    ];
+  }, [gallery, schoolInfo]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const [zoom, setZoom] = useState(1.06);
